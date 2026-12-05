@@ -146,6 +146,32 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:var(--sans);color:var
 .tool-view .vh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1b1e24;border-bottom:1px solid var(--line);font-size:12.5px}
 .tool-view .vh button{background:#2a2f38;border:1px solid var(--line);color:#cfd4dd;border-radius:6px;padding:4px 10px;cursor:pointer}
 .tool-view pre,.tool-view textarea{flex:1;margin:0;overflow:auto;background:#0f1115;color:#d7dbe0;font-family:var(--mono);font-size:12.5px;line-height:1.55;padding:14px;border:none;resize:none;white-space:pre-wrap}
+/* 실제 도구 모티브 터미널 */
+.tk{background:#0c0e12;border:1px solid #23262d;border-radius:9px;margin-top:12px;overflow:hidden;font-family:var(--mono)}
+.tk-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#15181e;border-bottom:1px solid #23262d}
+.tk-bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tk-bar .r{background:#ff5f56}.tk-bar .y{background:#ffbd2e}.tk-bar .g{background:#27c93f}
+.tk-bar .tk-ttl{margin-left:6px;font-size:11px;color:#8b92a0}
+.tk-cmd{padding:9px 12px 3px;font-size:12px;color:#e7e7ea;white-space:pre-wrap;line-height:1.5;border-bottom:1px solid #191c21}
+.tk-cmd:empty{display:none}
+.tk-body{padding:8px 12px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;max-height:300px;overflow:auto;color:#cdd3db}
+.c-g{color:#4ade80}.c-r{color:#f87171}.c-y{color:#fbbf24}.c-b{color:#60a5fa}.c-c{color:#22d3ee}.c-m{color:#c084fc}.c-d{color:#6b7280}.c-w{color:#e7e7ea}.c-o{color:#fb923c}
+.tk-hl{background:#2a3f66;color:#fff;border-radius:3px;padding:0 3px}
+/* Wireshark 풍 */
+.ws-filter{display:flex;align-items:center;gap:7px;margin:12px 0 0}
+.ws-filter input{flex:1;background:#132a13;border:1px solid #2f6b2f;border-radius:6px;color:#bff7bf;font:12px var(--mono);padding:7px 10px}
+.ws-filter .ic{color:#4ade80;font-size:13px}
+.ws-tbl{margin-top:8px;max-height:178px;overflow:auto;border:1px solid #23262d;border-radius:6px}
+.ws-tbl table{width:100%;border-collapse:collapse;font:11.5px var(--mono)}
+.ws-tbl th{position:sticky;top:0;background:#1b1e24;color:#9aa0a8;text-align:left;padding:5px 8px;border-bottom:1px solid #2a2d34;font-weight:600;z-index:1}
+.ws-row td{padding:3px 8px;border-bottom:1px solid #15171c;cursor:pointer;white-space:nowrap}
+.ws-row:hover td{filter:brightness(1.35)}
+.ws-row.sel td{background:#2a3f66 !important;color:#fff}
+.ws-http td{background:#13260f}.ws-tcp td{background:#0f1720}.ws-dns td{background:#241f0f}.ws-tls td{background:#1a1226}
+.ws-detail{margin-top:8px;font:11.5px/1.6 var(--mono);color:#cdd3db;background:#0c0e12;border:1px solid #23262d;border-radius:6px;padding:9px 11px}
+.ws-detail .k{color:#60a5fa}.ws-detail .tree{color:#6b7280}
+.ws-hex{margin-top:6px;font:11px/1.5 var(--mono);color:#9aa0a8;background:#0c0e12;border:1px solid #23262d;border-radius:6px;padding:9px 11px;white-space:pre;max-height:150px;overflow:auto}
+.ws-hex b{color:#22d3ee;font-weight:400}
 /* Code editor */
 .ide{display:flex;flex-direction:column;flex:1;min-height:0;background:#1e1f25}
 .ide-top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#191a1f;border-bottom:1px solid #000}
@@ -1389,54 +1415,90 @@ function tpBtn(panel,label){const b=document.createElement('button');b.textConte
 function tpOut(panel){const o=document.createElement('pre');o.style.cssText='background:#0c0d10;color:#d7dbe0;border:1px solid #2a2c33;border-radius:8px;padding:10px 12px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;margin-top:10px;max-height:260px;overflow:auto';panel.appendChild(o);return o;}
 function typeOut(el,text){el.textContent='';const lines=text.split('\n');let li=0;(function step(){if(li>=lines.length)return;el.textContent+=(li?'\n':'')+lines[li];li++;el.scrollTop=el.scrollHeight;setTimeout(step,45);})();}
 function hexDump(s){const bytes=[...String(s)].map(c=>c.charCodeAt(0)&0xff);let r=[];for(let i=0;i<bytes.length;i+=16){const ch=bytes.slice(i,i+16);r.push(i.toString(16).padStart(8,'0')+'  '+ch.map(b=>b.toString(16).padStart(2,'0')).join(' ').padEnd(47)+'  '+ch.map(b=>b>=32&&b<127?String.fromCharCode(b):'.').join(''));}return r.join('\n');}
-function toolPortScanner(panel){tpInfo(panel,tgtLine());const ip=tpRow(panel,'대상 IP',(CURTARGET&&CURTARGET.ip)||'10.10.10.5');const b=tpBtn(panel,'▶ 스캔 시작');const out=tpOut(panel);
-  b.onclick=()=>{const ports=(CURTARGET&&CURTARGET.ports)||netPorts(ip.value);if(!ports.length){out.textContent='[!] '+ip.value+' : 응답 없음 (이 문제에는 네트워크 타겟이 없습니다).';return;}
-    let open=0;const body=ports.map(p=>{const filt=(p.open&&p.open()===false);if(!filt)open++;return (p.port+'/tcp').padEnd(10)+(filt?'filtered':'open').padEnd(10)+(p.svc||'').padEnd(10)+(filt?'':(p.banner||''));});
-    typeOut(out,['portScanner → '+ip.value,'호스트 활성화됨, 포트 스캔 중...',''].concat(body,['','[+] 스캔 완료 — 열린 포트 '+open+'개'+(open<ports.length?' (filtered 포트는 방화벽에 막힘)':'')]).join('\n'));};}
-function toolFuzzer(panel){tpInfo(panel,tgtLine());const base=tpRow(panel,'기본 URL','http://'+((CURTARGET&&CURTARGET.ip)||'10.10.10.5'));const b=tpBtn(panel,'▶ 퍼징 시작');const out=tpOut(panel);
+/* 실제 도구 모티브 공통 헬퍼 */
+function esc2(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function col(t,w,cls){t=String(t);const n=Math.max(1,w-t.length);return '<span class="'+(cls||'c-w')+'">'+esc2(t)+'</span>'+' '.repeat(n);}
+function tkMake(panel,title){const d=document.createElement('div');d.className='tk';
+  d.innerHTML='<div class="tk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span class="tk-ttl">'+esc2(title||'')+'</span></div><div class="tk-cmd"></div><div class="tk-body"></div>';
+  panel.appendChild(d);return {cmd:d.querySelector('.tk-cmd'),body:d.querySelector('.tk-body')};}
+function tkType(el,lines,sp){el.innerHTML='';let i=0;(function st(){if(i>=lines.length)return;const d=document.createElement('div');d.innerHTML=(lines[i]===''?'&nbsp;':lines[i]);el.appendChild(d);el.scrollTop=el.scrollHeight;i++;setTimeout(st,sp||26);})();}
+function prompt2(c){return '<span class="c-d">┌──(</span><span class="c-g">tester㉿hackpra</span><span class="c-d">)-[</span><span class="c-b">~</span><span class="c-d">]</span>\n<span class="c-d">└─$</span> '+c;}
+function toolPortScanner(panel){tpInfo(panel,tgtLine());const ip=tpRow(panel,'대상 호스트',(CURTARGET&&CURTARGET.ip)||'10.10.10.5');const b=tpBtn(panel,'▶ nmap -sV -Pn');const {cmd,body}=tkMake(panel,'nmap — Network Mapper');
+  b.onclick=()=>{const ports=(CURTARGET&&CURTARGET.ports)||netPorts(ip.value);cmd.innerHTML=prompt2('nmap -sV -Pn '+esc2(ip.value));
+    if(!ports.length){tkType(body,['<span class="c-y">Note: Host seems down.</span> If it is really up, it is blocking our ping probes.','이 문제에는 네트워크 타겟이 없습니다 — <span class="c-c">ctf &lt;번호&gt;</span> 로 네트워크 문제를 로딩하세요.']);return;}
+    const t=(0.2+Math.random()*2).toFixed(2);let open=0;
+    const rows=ports.map(p=>{const filt=(p.open&&p.open()===false);if(!filt)open++;
+      return col(p.port+'/tcp',10,'c-c')+(filt?col('filtered',9,'c-y'):col('open',9,'c-g'))+col(p.svc||'?',11,'c-w')+(filt?'':'<span class="c-d">'+esc2(p.banner||'')+'</span>');});
+    const closed=Math.max(0,1000-ports.length);
+    tkType(body,['Starting Nmap 7.94 ( https://nmap.org )','Nmap scan report for '+esc2(ip.value),'<span class="c-d">Host is up (0.013s latency).</span>','<span class="c-d">Not shown: '+closed+' closed tcp ports (reset)</span>','<span class="c-d">'+col('PORT',10)+col('STATE',9)+col('SERVICE',11)+'VERSION</span>'].concat(rows,['','Service detection performed.','<span class="c-g">Nmap done:</span> 1 IP address (1 host up) scanned in '+t+'s','','<span class="c-d">열린 포트에 <span class="c-c">nc '+esc2(ip.value)+' &lt;포트&gt;</span> 또는 <span class="c-c">curl</span> 로 접속해 단서를 찾으세요.</span>']));};}
+function toolFuzzer(panel){tpInfo(panel,tgtLine());const base=tpRow(panel,'대상 URL','http://'+((CURTARGET&&CURTARGET.ip)||'10.10.10.5')+'/FUZZ');const b=tpBtn(panel,'▶ ffuf -w common.txt');const {cmd,body}=tkMake(panel,'ffuf — Fuzz Faster U Fool');
   b.onclick=()=>{let rows=[];const defined=CURTARGET&&CURTARGET.paths;
     if(defined){for(const p of Object.keys(defined))rows.push([p,defined[p]]);}
     else if(CURWEB){for(const p of ['/','/admin','/login','/robots.txt','/backup.zip','/.env','/.git/','/dashboard','/uploads/','/secret'])rows.push([p,httpRequest('http://x'+p,{method:'GET'}).status]);}
-    if(!rows.length){out.textContent='[!] 타겟 웹 서버가 없습니다.';return;}
-    const fmt=rows.map(([p,st])=>{const tag=st===200?'   ← 발견!':st===403?'   (접근 금지)':st===302||st===301?'   (리다이렉트)':'';return '['+st+']'.padEnd(7)+base.value+p+tag;});
-    typeOut(out,['fuzzer → '+base.value+'/FUZZ','사전 대입 중...',''].concat(fmt,['','[+] 완료 — 흥미로운 경로를 확인하세요(200/403)']).join('\n'));};}
-function toolPshark(panel){tpInfo(panel,'패킷을 클릭하면 Hex/ASCII로 분석합니다. (문제 캡처 + 이번 세션의 요청 로그)');
+    const url=base.value;cmd.innerHTML=prompt2('ffuf -w /usr/share/wordlists/dirb/common.txt -u '+esc2(url));
+    if(!rows.length){tkType(body,['<span class="c-r">[ERR]</span> 타겟 웹 서버가 없습니다 — 웹 문제를 로딩하세요.']);return;}
+    const ban=["<span class=c-m>        /'___\\\\  /'___\\\\           /'___\\\\       </span>","<span class=c-m>       /\\\\ \\\\__/ /\\\\ \\\\__/  __  __  /\\\\ \\\\__/       </span>","<span class=c-m>       \\\\ \\\\ ,__\\\\\\\\ \\\\ ,__\\\\/\\\\ \\\\/\\\\ \\\\ \\\\ \\\\ ,__\\\\      </span>","<span class=c-m>        \\\\ \\\\ \\\\_/ \\\\ \\\\ \\\\_/\\\\ \\\\ \\\\_\\\\ \\\\ \\\\ \\\\ \\\\_/      </span>","<span class=c-m>         \\\\ \\\\_\\\\   \\\\ \\\\_\\\\  \\\\ \\\\____/  \\\\ \\\\_\\\\        </span>","<span class=c-m>          \\\\/_/    \\\\/_/   \\\\/___/    \\\\/_/        </span>","<span class=c-d>       v2.1.0-dev</span>","________________________________________________",""];
+    const cfg=['<span class="c-d"> :: Method           :</span> GET','<span class="c-d"> :: URL              :</span> '+esc2(url),'<span class="c-d"> :: Wordlist         :</span> FUZZ: common.txt','<span class="c-d"> :: Matcher          :</span> Response status: 200-299,301,302,307,401,403','________________________________________________',''];
+    const res=rows.filter(([p,st])=>st&&st!==404).map(([p,st])=>{const sz=300+((p.length*37)%1700);const wd=10+((p.length*7)%80);const ln=3+(p.length%30);const cls=st===200?'c-g':st===403?'c-y':'c-b';
+      return col(p.replace(/^\//,'')||'/',22,'c-w')+'<span class="c-d">[Status: </span><span class="'+cls+'">'+st+'</span><span class="c-d">, Size: '+sz+', Words: '+wd+', Lines: '+ln+']</span>';});
+    tkType(body,ban.concat(cfg,res,['','<span class="c-d">:: Progress: ['+rows.length+'/'+rows.length+'] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:01] :: Errors: 0 ::</span>','','<span class="c-g">[+]</span> <span class="c-g">200</span>/<span class="c-y">403</span> 경로를 <span class="c-c">curl</span> 로 열어 단서를 확인하세요.']));};}
+function toolPshark(panel){tpInfo(panel,'패킷을 클릭하면 상세·Hex 분석이 열립니다. (문제 캡처 + 이번 세션의 요청 로그)');
   const pkts=[].concat((CURTARGET&&CURTARGET.packets)||[],PKTLOG);
-  const list=document.createElement('div');list.style.cssText='max-height:160px;overflow:auto;border:1px solid #2a2c33;border-radius:8px;margin-bottom:10px;font:12px var(--mono)';panel.appendChild(list);const out=tpOut(panel);
-  if(!pkts.length){list.innerHTML='<div style="padding:12px;color:#9aa0a8">캡처된 패킷이 없습니다. 패킷 캡처 문제를 로딩하거나, 웹 문제에서 파이어울프·curl로 요청을 보내세요.</div>';return;}
-  pkts.forEach((p,i)=>{const row=document.createElement('div');row.style.cssText='padding:6px 10px;border-bottom:1px solid #22242a;cursor:pointer';
-    row.innerHTML='<span style="color:#8b92a0">#'+(i+1)+'</span> <span style="color:#8fb6ff">'+(p.proto||'HTTP')+'</span> <span style="color:#5Cff8f">'+esc((p.src||'')+' → '+(p.dst||''))+'</span>  <span style="color:#cfd4dd">'+esc(p.info||(p.method?p.method+' '+p.path:''))+'</span>';
-    row.onclick=()=>{out.textContent=hexDump(p.data||'');};list.appendChild(row);});}
+  const fb=document.createElement('div');fb.className='ws-filter';fb.innerHTML='<span class="ic">⯈</span><input placeholder="Apply a display filter … (http, tcp.port==80, ip.addr==10.10.10.5)">';panel.appendChild(fb);
+  const tbl=document.createElement('div');tbl.className='ws-tbl';panel.appendChild(tbl);
+  const detail=document.createElement('div');detail.className='ws-detail';detail.style.display='none';panel.appendChild(detail);
+  const hex=document.createElement('div');hex.className='ws-hex';hex.style.display='none';panel.appendChild(hex);
+  if(!pkts.length){tbl.innerHTML='<div style="padding:14px;color:#9aa0a8;font:12px var(--mono)">캡처된 패킷이 없습니다. 패킷 캡처 문제를 로딩하거나, 웹 문제에서 파이어울프·curl 로 요청을 보내세요.</div>';return;}
+  let t0=0.0;const data=pkts.map((p,i)=>{t0+=0.0004+Math.random()*0.9;const proto=(p.proto||'HTTP').toUpperCase();const info=p.info||(p.method?p.method+' '+(p.path||'/')+' HTTP/1.1':'');
+    return {i:i+1,time:t0.toFixed(6),src:p.src||'10.10.14.3',dst:p.dst||((CURTARGET&&CURTARGET.ip)||'10.10.10.5'),proto,len:(String(p.data||info||'').length+54),info,data:p.data||info||'',raw:p};});
+  function render(filter){const f=(filter||'').trim().toLowerCase();
+    const rows=data.filter(d=>{if(!f)return true;if(d.proto.toLowerCase().includes(f))return true;if((d.src+d.dst).includes(f.replace(/[^0-9.]/g,'')))return true;if(f.includes('port'))return true;return (d.info||'').toLowerCase().includes(f);});
+    let html='<table><thead><tr><th style="width:38px">No.</th><th style="width:78px">Time</th><th>Source</th><th>Destination</th><th style="width:62px">Proto</th><th style="width:48px">Len</th><th>Info</th></tr></thead><tbody>';
+    rows.forEach(d=>{const cls=d.proto.includes('HTTP')?'ws-http':d.proto.includes('DNS')?'ws-dns':d.proto.includes('TLS')?'ws-tls':'ws-tcp';
+      html+='<tr class="ws-row '+cls+'" data-i="'+d.i+'"><td>'+d.i+'</td><td>'+d.time+'</td><td>'+esc(d.src)+'</td><td>'+esc(d.dst)+'</td><td>'+esc(d.proto)+'</td><td>'+d.len+'</td><td>'+esc((d.info||'').slice(0,70))+'</td></tr>';});
+    html+='</tbody></table>';tbl.innerHTML=html;
+    tbl.querySelectorAll('.ws-row').forEach(r=>r.onclick=()=>{tbl.querySelectorAll('.ws-row').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');
+      const d=data[(+r.dataset.i)-1];detail.style.display='block';hex.style.display='block';
+      detail.innerHTML=['<span class="tree">▸</span> <span class="k">Frame '+d.i+':</span> '+d.len+' bytes on wire','<span class="tree">▸</span> <span class="k">Ethernet II</span>, Src: 02:42:ac:11:00:02, Dst: 02:42:ac:11:00:01','<span class="tree">▸</span> <span class="k">Internet Protocol v4</span>, Src: '+esc(d.src)+', Dst: '+esc(d.dst),'<span class="tree">▾</span> <span class="k">'+esc(d.proto.includes('HTTP')?'Transmission Control Protocol / HTTP':d.proto)+'</span>','   '+esc((d.info||'').slice(0,80))].join('<br>');
+      hex.innerHTML=hexDump(d.data||'').replace(/HACK\{[^}]*\}/g,m=>'<b>'+esc(m)+'</b>');});}
+  fb.querySelector('input').addEventListener('input',e=>render(e.target.value));render('');}
+function sqlBox(cols,rows){const w=cols.map((c,i)=>Math.max(c.length,...rows.map(r=>String(r[i]==null?'':r[i]).length)));
+  const sep='+'+w.map(x=>'-'.repeat(x+2)).join('+')+'+';const line=(arr)=>'| '+arr.map((c,i)=>String(c==null?'':c)+' '.repeat(w[i]-String(c==null?'':c).length)).join(' | ')+' |';
+  return [sep,line(cols),sep].concat(rows.map(line),[sep]);}
 function toolSqlscan(panel){tpInfo(panel,tgtLine());const db=CURTARGET&&CURTARGET.db;
   const url=tpRow(panel,'대상 URL',(CURTARGET&&CURTARGET.ip?'http://'+CURTARGET.ip+(db&&db.param&&db.param[0]==='/'?db.param+'1':'/search?q=1'):'http://10.10.10.5/search?q=1'));
-  const b=tpBtn(panel,'▶ 스캔 & 덤프');const out=tpOut(panel);
-  b.onclick=()=>{if(!db||!db.injectable){out.textContent='[-] 주입 가능한 파라미터를 찾지 못했습니다. (이 타겟에는 SQLi 취약점이 없습니다)';return;}
-    const pays=["'",'"',"' OR '1'='1","1' UNION SELECT NULL-- ","' AND 1=2-- "];let lines=['SQLscan → '+url.value,'[*] 파라미터 주입 테스트...',''];
-    pays.forEach(p=>lines.push("  payload "+JSON.stringify(p)+"  → 응답 변화 감지 ✓"));
-    lines.push('','[+] SQL 인젝션 취약: '+(db.param||'파라미터'),'[*] 데이터베이스 덤프 중...','');
-    const head=db.columns.join(' | ');lines.push('Table: '+db.table,head,'-'.repeat(head.length));db.rows.forEach(r=>lines.push(r.join(' | ')));
-    if(db.flag)lines.push('','[+] 획득한 플래그: '+db.flag);
-    typeOut(out,lines.join('\n'));};}
-function toolHydra(panel){tpInfo(panel,tgtLine()+' · 사전: <b>/home/tester/wordlists/rockyou.txt</b>');
+  const b=tpBtn(panel,'▶ sqlmap --dump');const {cmd,body}=tkMake(panel,'sqlmap — automatic SQL injection');
+  b.onclick=()=>{cmd.innerHTML=prompt2('sqlmap -u "'+esc2(url.value)+'" --batch --dump');
+    if(!db||!db.injectable){tkType(body,['<span class="c-d">[*] starting @ '+new Date().toLocaleTimeString()+'</span>','<span class="c-b">[INFO]</span> testing connection to the target URL','<span class="c-b">[INFO]</span> testing if GET parameter is dynamic','<span class="c-y">[WARNING]</span> GET parameter does not appear to be injectable','<span class="c-r">[CRITICAL]</span> all tested parameters do not appear to be injectable. (이 타겟엔 SQLi 취약점이 없습니다)']);return;}
+    const ban=['<span class="c-d">        ___</span>','<span class="c-d">       __H__</span>','<span class="c-d"> ___ ___[.]_____ ___ ___  {1.8.2#stable}</span>','<span class="c-d">|_ -| . [.]     | .\'| . |</span>','<span class="c-d">|___|_  [,]_|_|_|__,|  _|</span>','<span class="c-d">      |_|V...       |_|   https://sqlmap.org</span>',''];
+    const col=db.columns,rows=db.rows;const box=sqlBox(col,rows).map(l=>'<span class="c-w">'+esc2(l)+'</span>');
+    tkType(body,ban.concat(['<span class="c-b">[INFO]</span> testing connection to the target URL','<span class="c-b">[INFO]</span> testing if GET parameter <span class="c-c">'+esc2((db.param||'q').replace(/^\//,''))+'</span> is dynamic','<span class="c-b">[INFO]</span> heuristic (basic) test shows that GET parameter might be injectable','<span class="c-c">[PAYLOAD]</span> '+esc2((db.param||'q'))+"=1' AND 1=1-- -",'<span class="c-c">[PAYLOAD]</span> '+esc2((db.param||'q'))+"=1' UNION SELECT NULL-- -",'<span class="c-g">[INFO]</span> GET parameter <span class="c-hl">'+esc2((db.param||'q'))+'</span> is <span class="c-g">injectable</span>','<span class="c-b">[INFO]</span> the back-end DBMS is <span class="c-o">MySQL</span>','<span class="c-b">[INFO]</span> fetching entries for table <span class="c-c">'+esc2(db.table||'users')+'</span>','<span class="c-d">Database: webapp</span>','<span class="c-d">Table: '+esc2(db.table||'users')+'</span>','<span class="c-d">['+rows.length+' entr'+(rows.length===1?'y':'ies')+']</span>'].concat(box,['',db.flag?'<span class="c-g">[+]</span> 획득한 플래그: <span class="c-hl">'+esc2(db.flag)+'</span>':'<span class="c-g">[+]</span> 덤프 완료.'])));};}
+function toolHydra(panel){tpInfo(panel,tgtLine()+' · 사전: <b>rockyou.txt</b>');
   const creds=CURTARGET&&CURTARGET.creds;
-  const ip=tpRow(panel,'대상',(CURTARGET&&CURTARGET.ip)||'10.10.10.5');const user=tpRow(panel,'사용자',(creds&&creds.user)||'admin');
-  const b=tpBtn(panel,'▶ 공격 시작');const out=tpOut(panel);
-  b.onclick=()=>{if(!creds){out.textContent='[-] 이 타겟에는 로그인 서비스가 없습니다.';return;}
+  const ip=tpRow(panel,'대상',(CURTARGET&&CURTARGET.ip)||'10.10.10.5');const user=tpRow(panel,'사용자(-l)',(creds&&creds.user)||'admin');
+  const b=tpBtn(panel,'▶ hydra -P rockyou.txt');const {cmd,body}=tkMake(panel,'THC Hydra');
+  b.onclick=()=>{const svc=(creds&&creds.service)||'http-post-form';cmd.innerHTML=prompt2('hydra -l '+esc2(user.value)+' -P rockyou.txt '+esc2(ip.value)+' '+esc2(svc));
+    if(!creds){tkType(body,['<span class="c-r">[ERROR]</span> 이 타겟에는 로그인 서비스가 없습니다.']);return;}
     const wlNode=getByPath('/home/tester/wordlists/rockyou.txt');const words=wlNode?wlNode.data.split('\n').filter(x=>x):ROCKYOU;
     let found=null,idx=-1;for(let i=0;i<words.length;i++){if(words[i]===creds.pass){found=words[i];idx=i;break;}}
-    const shown=words.slice(0,found?idx+1:Math.min(words.length,14));
-    let lines=['Hydra v9.1 → '+(creds.service||'web')+'://'+ip.value,'[*] 사용자 '+user.value+' · 비밀번호 '+words.length+'개 로드',''];
-    shown.forEach(w=>lines.push('[ATTEMPT] '+user.value+' : '+w+(w===found?'   ✓ 성공!':'')));
-    if(found)lines.push('','[+] 로그인 성공 →  '+user.value+':'+found+(creds.flag?'\n[+] 플래그: '+creds.flag:''));
-    else lines.push('','[-] 사전에서 비밀번호를 찾지 못했습니다 (SQLi 등 다른 기법 필요).');
-    typeOut(out,lines.join('\n'));};}
+    const shown=words.slice(0,found?idx+1:Math.min(words.length,14));const N=words.length;
+    let lines=['<span class="c-d">Hydra v9.5 (c) 2023 by van Hauser/THC &amp; David Maciejak</span>','<span class="c-d">Hydra starting at '+new Date().toLocaleString()+'</span>','<span class="c-b">[DATA]</span> max 16 tasks per 1 server, overall 16 tasks, '+N+' login tries','<span class="c-b">[DATA]</span> attacking <span class="c-c">'+esc2(svc+'://'+ip.value+':80')+'</span>',''];
+    shown.forEach((w,i)=>lines.push('<span class="c-d">[ATTEMPT]</span> target '+esc2(ip.value)+' - login "<span class="c-w">'+esc2(user.value)+'</span>" - pass "'+esc2(w)+'" - '+(i+1)+' of '+N));
+    if(found)lines.push('','<span class="c-g">[80]['+esc2(svc)+']</span> host: '+esc2(ip.value)+'   login: <span class="c-hl">'+esc2(user.value)+'</span>   password: <span class="c-hl">'+esc2(found)+'</span>','<span class="c-d">1 of 1 target successfully completed, 1 valid password found</span>',creds.flag?'<span class="c-g">[+]</span> 플래그: <span class="c-hl">'+esc2(creds.flag)+'</span>':'');
+    else lines.push('','<span class="c-y">[STATUS]</span> 사전에서 비밀번호를 찾지 못했습니다 (SQLi 등 다른 기법이 필요합니다).');
+    tkType(body,lines);};}
 function toolPwns(panel){const bin=CURTARGET&&CURTARGET.binary;
   if(!bin){tpInfo(panel,'이 문제에는 pwnable 바이너리가 없습니다. 버퍼 오버플로 계열 문제를 로딩하세요.');return;}
-  tpInfo(panel,'대상 바이너리: <b style="color:#8fb6ff">'+bin.name+'</b> ('+bin.arch+')');const out=tpOut(panel);
-  out.textContent=['$ checksec '+bin.name,'  Arch     : '+bin.arch,'  RELRO    : '+(bin.relro||'partial'),'  Stack    : Canary '+(bin.canary?'발견됨':'없음 (오버플로 가능)'),'  NX       : '+(bin.nx?'활성':'비활성'),'  PIE      : '+(bin.pie?'활성':'비활성 (주소 고정)'),'','$ ROPgadget --binary '+bin.name].concat(bin.gadgets.map(g=>'  '+g),['','[*] 저장 버퍼 '+bin.offset+' 바이트 — 초과 입력 시 리턴 주소 덮어쓰기']).join('\n');
-  const len=tpRow(panel,'페이로드 길이 (패딩 바이트)',String(bin.offset));const b=tpBtn(panel,'▶ 익스플로잇 전송');const out2=tpOut(panel);
-  b.onclick=()=>{const n=parseInt(len.value)||0;if(n>bin.offset)typeOut(out2,['[*] payload = b"A"*'+n,'[*] 리턴 주소 덮어쓰기...','[+] 셸 획득!','$ cat flag',bin.flag].join('\n'));
-    else typeOut(out2,'[-] 길이 '+n+' — 버퍼('+bin.offset+')를 넘지 못해 오버플로 실패.');};}
+  tpInfo(panel,'대상 바이너리: <b style="color:#8fb6ff">'+bin.name+'</b> ('+bin.arch+')');
+  const cs=tkMake(panel,'pwndbg — checksec');cs.cmd.innerHTML=prompt2('pwn checksec '+esc2(bin.name));
+  const yn=(v,ok,bad)=>v?'<span class="c-g">'+ok+'</span>':'<span class="c-r">'+bad+'</span>';
+  cs.body.innerHTML=['<span class="c-d">[*]</span> \''+esc2('/home/tester/'+bin.name)+'\'','    <span class="c-d">Arch:</span>     '+esc2(bin.arch),'    <span class="c-d">RELRO:</span>    '+(bin.relro==='full'?'<span class="c-g">Full RELRO</span>':'<span class="c-y">Partial RELRO</span>'),'    <span class="c-d">Stack:</span>    '+yn(bin.canary,'Canary found','No canary found'),'    <span class="c-d">NX:</span>       '+yn(bin.nx,'NX enabled','NX disabled'),'    <span class="c-d">PIE:</span>      '+(bin.pie?'<span class="c-g">PIE enabled</span>':'<span class="c-r">No PIE (0x400000)</span>')].join('<br>');
+  const rg=tkMake(panel,'ROPgadget');rg.cmd.innerHTML=prompt2('ROPgadget --binary '+esc2(bin.name));
+  rg.body.innerHTML=bin.gadgets.map(g=>'<span class="c-c">'+esc2(g.split(':')[0])+'</span>'+(g.includes(':')?'<span class="c-d">:'+esc2(g.split(':').slice(1).join(':'))+'</span>':'')).join('<br>')+'<br><br><span class="c-d">[*] 저장 버퍼 <span class="c-o">'+bin.offset+'</span> 바이트 — 이보다 길게 입력하면 리턴 주소를 덮어씁니다.</span>';
+  const len=tpRow(panel,'페이로드 길이 (패딩 바이트)',String(bin.offset+8));const b=tpBtn(panel,'▶ exploit.py 실행');const ex=tkMake(panel,'pwntools — exploit.py');
+  b.onclick=()=>{const n=parseInt(len.value)||0;ex.cmd.innerHTML=prompt2('python3 exploit.py REMOTE '+esc2((CURTARGET&&CURTARGET.ip)||'10.10.10.5')+' 1337');
+    if(n>bin.offset)tkType(ex.body,['<span class="c-d">[*] payload = b"A"*'+n+' + ret</span>','<span class="c-g">[+]</span> Opening connection to target on port 1337: <span class="c-g">Done</span>','<span class="c-b">[*]</span> overflowing '+bin.offset+'-byte buffer with '+n+' bytes','<span class="c-b">[*]</span> return address overwritten','<span class="c-g">[+]</span> Switching to interactive mode','<span class="c-d">$</span> id','uid=0(root) gid=0(root) groups=0(root)','<span class="c-d">$</span> cat flag','<span class="c-hl">'+esc2(bin.flag)+'</span>']);
+    else tkType(ex.body,['<span class="c-r">[-]</span> 길이 '+n+' — 버퍼('+bin.offset+')를 넘지 못해 오버플로 실패.','<span class="c-d">    offset 보다 큰 값을 입력하세요.</span>']);};}
 const TOOLS=[{key:'ps',name:'portScanner',render:toolPortScanner},{key:'fuzz',name:'fuzzer',render:toolFuzzer},{key:'pshark',name:'Pshark',render:toolPshark},{key:'sqlscan',name:'SQLscan',render:toolSqlscan},{key:'hydra',name:'Hydra',render:toolHydra},{key:'pwns',name:'pwns',render:toolPwns}];
 function openTool(){const w=makeWindow('tool','Tool — 보안 도구','',{w:700,h:520,onReady:(body)=>{
     const wrap=document.createElement('div');wrap.style.cssText='flex:1;display:flex;flex-direction:column;min-height:0';
