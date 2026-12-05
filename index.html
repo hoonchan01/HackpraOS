@@ -1345,9 +1345,18 @@ function itemIcon(it){return it.type==='folder'?FOLDER_ICO:(ICONS.notes||'');}
 function openItem(id){const it=findItem(id);if(!it)return;it.type==='folder'?openFolder(id):openMemo(id);}
 function openMemo(id){const it=findItem(id);if(!it)return;const wk='u_'+id;
   const w=makeWindow(wk,'메모 — '+it.name,'',{w:480,h:380,onReady:(body)=>{
+    const bar=document.createElement('div');bar.style.cssText='padding:6px 10px;background:#1b1e24;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex:none';
+    bar.innerHTML='<span style="font-size:12px;color:#9aa0a8;white-space:nowrap">메모 — '+esc(it.name)+'</span><span style="flex:1"></span><span class="mstat" style="font-size:11px"></span><button class="msave" style="background:var(--accent);border:none;color:#06210f;font-weight:700;border-radius:3px;padding:5px 14px;font-size:12px;cursor:pointer">저장</button>';
     const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.cssText='flex:1;background:#13131a;color:#e7e7ea;border:none;outline:none;resize:none;font:13px/1.6 var(--mono);padding:14px';
-    ta.value=it.content||'';ta.oninput=()=>{const cur=findItem(id);if(cur){cur.content=ta.value;clearTimeout(w._st);w._st=setTimeout(saveDeskItems,500);}};
-    body.appendChild(ta);setTimeout(()=>ta.focus(),50);}});
+    const stat=bar.querySelector('.mstat');
+    const markSaved=()=>{stat.textContent='저장됨 ✓';stat.style.color='#6fae7f';};
+    const markDirty=()=>{stat.textContent='● 저장 안 됨';stat.style.color='#e0a60a';};
+    const doSave=()=>{const cur=findItem(id);if(cur)cur.content=ta.value;clearTimeout(w._st);saveDeskItems();markSaved();};
+    ta.value=it.content||'';markSaved();
+    ta.oninput=()=>{markDirty();clearTimeout(w._st);w._st=setTimeout(()=>{const cur=findItem(id);if(cur)cur.content=ta.value;saveDeskItems();markSaved();},800);};
+    ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();doSave();}});
+    bar.querySelector('.msave').onclick=doSave;
+    body.appendChild(bar);body.appendChild(ta);setTimeout(()=>ta.focus(),50);}});
   const i=w.querySelector('.wh .i');if(i)i.innerHTML=ICONS.notes||'';return w;}
 function openFolder(id){const it=findItem(id);if(!it)return;const wk='u_'+id;
   const w=makeWindow(wk,'폴더 — '+it.name,'',{w:520,h:380,onReady:(body)=>{renderFolder(body,id);}});
