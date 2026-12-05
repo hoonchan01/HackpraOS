@@ -1339,14 +1339,19 @@ function itemsIn(parent){parent=parent||null;return DESK_ITEMS.filter(x=>(x.pare
 function findItem(id){return DESK_ITEMS.find(x=>x.id===id);}
 function createItem(type,parent){parent=parent||null;const base=type==='folder'?'새 폴더':'새 메모';let n=1,name=base;const sib=itemsIn(parent).map(x=>x.name);while(sib.includes(name)){n++;name=base+' '+n;}const it={id:newId(),type,name,parent,content:''};DESK_ITEMS.push(it);saveDeskItems();return it;}
 function deleteItem(id){DESK_ITEMS=DESK_ITEMS.filter(x=>x.id!==id&&x.parent!==id);saveDeskItems();const wk='u_'+id;if(WINS[wk]){WINS[wk].remove();delete WINS[wk];syncTask();}}
-function renameItem(id){const it=findItem(id);if(!it)return;inputModal('이름 변경',it.name,v=>{v=(v||'').trim().slice(0,40);if(v){it.name=v;saveDeskItems();}});}
+function winTitle(wk,text){const w=WINS[wk];if(!w)return;const tt=w.querySelector('.wh .tt');if(!tt)return;const ic=tt.querySelector('.i');tt.innerHTML='';if(ic)tt.appendChild(ic);tt.appendChild(document.createTextNode(text));}
+function renameItem(id){const it=findItem(id);if(!it)return;inputModal('이름 변경',it.name,v=>{v=(v||'').trim().slice(0,40);if(!v)return;it.name=v;saveDeskItems();
+  const wk='u_'+id;
+  if(WINS[wk]){winTitle(wk,(it.type==='folder'?'폴더 — ':'메모 — ')+v);const mt=WINS[wk].querySelector('.mtitle');if(mt)mt.textContent='메모 — '+v;}
+  const pk='u_'+(it.parent||'');if(it.parent&&WINS[pk]){const pb=WINS[pk].querySelector('.wb');if(pb)renderFolder(pb,it.parent);}
+});}
 const FOLDER_ICO='<svg viewBox="0 0 48 48"><path d="M6 14a3 3 0 0 1 3-3h8l3.2 4H39a3 3 0 0 1 3 3v3H6Z" fill="#e3a72e"/><path d="M6 17h36v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z" fill="#f4c84b"/></svg>';
 function itemIcon(it){return it.type==='folder'?FOLDER_ICO:(ICONS.notes||'');}
 function openItem(id){const it=findItem(id);if(!it)return;it.type==='folder'?openFolder(id):openMemo(id);}
 function openMemo(id){const it=findItem(id);if(!it)return;const wk='u_'+id;
   const w=makeWindow(wk,'메모 — '+it.name,'',{w:480,h:380,onReady:(body)=>{
     const bar=document.createElement('div');bar.style.cssText='padding:6px 10px;background:#1b1e24;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex:none';
-    bar.innerHTML='<span style="font-size:12px;color:#9aa0a8;white-space:nowrap">메모 — '+esc(it.name)+'</span><span style="flex:1"></span><span class="mstat" style="font-size:11px"></span><button class="msave" style="background:var(--accent);border:none;color:#06210f;font-weight:700;border-radius:3px;padding:5px 14px;font-size:12px;cursor:pointer">저장</button>';
+    bar.innerHTML='<span class="mtitle" style="font-size:12px;color:#9aa0a8;white-space:nowrap">메모 — '+esc(it.name)+'</span><span style="flex:1"></span><span class="mstat" style="font-size:11px"></span><button class="msave" style="background:var(--accent);border:none;color:#06210f;font-weight:700;border-radius:3px;padding:5px 14px;font-size:12px;cursor:pointer">저장</button>';
     const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.cssText='flex:1;background:#13131a;color:#e7e7ea;border:none;outline:none;resize:none;font:13px/1.6 var(--mono);padding:14px';
     const stat=bar.querySelector('.mstat');
     const markSaved=()=>{stat.textContent='저장됨 ✓';stat.style.color='#6fae7f';};
