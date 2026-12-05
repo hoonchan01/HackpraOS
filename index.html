@@ -67,8 +67,13 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:var(--sans);color:var
 .win .wh .sp{flex:1}
 .win .wbtn{width:14px;height:14px;border-radius:50%;cursor:pointer;border:none}
 .wbtn.min{background:#ffbd2e}.wbtn.max{background:#27c93f}.wbtn.cls{background:#ff5f56}
+.win .snapbtn{width:22px;height:18px;border:1px solid var(--line);background:#2a2f38;color:#cfd3da;border-radius:3px;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.win .snapbtn:hover{background:#3a4150}
 .win .wb{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;user-select:text;-webkit-user-select:text}
-.rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+.rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;z-index:3}
+.rz-r{position:absolute;top:8px;right:-3px;width:8px;bottom:14px;cursor:ew-resize;z-index:2}
+.rz-b{position:absolute;left:8px;bottom:-3px;height:8px;right:14px;cursor:ns-resize;z-index:2}
+.win.snapping{transition:left .12s ease,top .12s ease,width .12s ease,height .12s ease}
 /* terminal */
 .termwrap{flex:1;display:flex;flex-direction:column;background:var(--termbg);min-height:0}
 .termbar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#15171c;border-bottom:1px solid #000;font-family:var(--mono);font-size:11.5px;color:#8b92a0}
@@ -807,22 +812,52 @@ function makeWindow(app,title,icon,opts={}){
   const W=opts.w||720,Hh=opts.h||460;const idx=Object.keys(WINS).length;
   w.style.width=W+'px';w.style.height=Hh+'px';w.style.left=(90+idx*26)+'px';w.style.top=(60+idx*22)+'px';w.style.zIndex=++zTop;
   w.innerHTML='<div class="wh"><span class="tt"><span class="i">'+iconTile(app,icon)+'</span>'+esc(title)+'</span><span class="sp"></span>'
-    +'<button class="wbtn min" title="최소화"></button><button class="wbtn cls" title="닫기"></button></div>'
-    +'<div class="wb"></div><div class="rz"></div>';
+    +'<button class="snapbtn snl" title="왼쪽 절반">◧</button><button class="snapbtn snr" title="오른쪽 절반">◨</button>'
+    +'<button class="wbtn min" title="최소화"></button><button class="wbtn max" title="최대화"></button><button class="wbtn cls" title="닫기"></button></div>'
+    +'<div class="wb"></div><div class="rz-r"></div><div class="rz-b"></div><div class="rz"></div>';
   document.getElementById('desktop').appendChild(w);WINS[app]=w;
   const body=w.querySelector('.wb');if(opts.content)body.appendChild(opts.content);
   w.addEventListener('mousedown',()=>bringFront(w));
   w.querySelector('.wbtn.cls').addEventListener('click',e=>{e.stopPropagation();w.classList.add('min');syncTask();});
   w.querySelector('.wbtn.min').addEventListener('click',e=>{e.stopPropagation();w.classList.add('min');syncTask();});
-  /* drag */
+  /* 작업영역(상단바 30 / 작업표시줄 46 제외) */
+  function workArea(){return {l:0,t:30,w:window.innerWidth,h:window.innerHeight-30-46};}
+  function saveGeom(){if(!w._snap)w._prev={l:w.offsetLeft,t:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight};}
+  function snapWin(mode){const a=workArea();
+    if(mode==='restore'){const p=w._prev||{l:90,t:60,w:720,h:460};w.style.left=p.l+'px';w.style.top=p.t+'px';w.style.width=p.w+'px';w.style.height=p.h+'px';w._snap=null;return;}
+    saveGeom();w._snap=mode;w.classList.remove('min');
+    let l=a.l,t=a.t,wd=a.w,ht=a.h;
+    if(mode==='left'){wd=Math.floor(a.w/2);}
+    else if(mode==='right'){wd=Math.ceil(a.w/2);l=a.w-wd;}
+    w.classList.add('snapping');setTimeout(()=>w.classList.remove('snapping'),160);
+    w.style.left=l+'px';w.style.top=t+'px';w.style.width=wd+'px';w.style.height=ht+'px';bringFront(w);}
+  w._snapWin=snapWin;
+  w.querySelector('.snl').addEventListener('click',e=>{e.stopPropagation();snapWin('left');});
+  w.querySelector('.snr').addEventListener('click',e=>{e.stopPropagation();snapWin('right');});
+  function toggleMax(){if(w._snap==='max')snapWin('restore');else snapWin('max');}
+  w.querySelector('.wbtn.max').addEventListener('click',e=>{e.stopPropagation();toggleMax();});
+  /* drag (가장자리 스냅 + 스냅상태에서 떼어내기) */
   const wh=w.querySelector('.wh');let dx,dy,drag=false;
-  wh.addEventListener('mousedown',e=>{if(e.target.classList.contains('wbtn'))return;drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;e.preventDefault();});
-  /* resize */
-  const rz=w.querySelector('.rz');let rsz=false,rw,rh,rx,ry;
-  rz.addEventListener('mousedown',e=>{rsz=true;rw=w.offsetWidth;rh=w.offsetHeight;rx=e.clientX;ry=e.clientY;e.preventDefault();e.stopPropagation();});
-  window.addEventListener('mousemove',e=>{if(drag){w.style.left=Math.max(0,Math.min(window.innerWidth-80,e.clientX-dx))+'px';w.style.top=Math.max(30,Math.min(window.innerHeight-60,e.clientY-dy))+'px';}
-    if(rsz){w.style.width=Math.max(320,rw+(e.clientX-rx))+'px';w.style.height=Math.max(200,rh+(e.clientY-ry))+'px';}});
-  window.addEventListener('mouseup',()=>{drag=false;rsz=false;});
+  wh.addEventListener('mousedown',e=>{if(e.target.classList.contains('wbtn')||e.target.classList.contains('snapbtn'))return;drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;e.preventDefault();});
+  wh.addEventListener('dblclick',e=>{if(e.target.classList.contains('wbtn')||e.target.classList.contains('snapbtn'))return;toggleMax();});
+  /* resize: 우변 / 하변 / 모서리 */
+  let rsz=null,rw,rh,rx,ry;
+  function startRz(mode){return e=>{rsz=mode;rw=w.offsetWidth;rh=w.offsetHeight;rx=e.clientX;ry=e.clientY;w._snap=null;e.preventDefault();e.stopPropagation();};}
+  w.querySelector('.rz').addEventListener('mousedown',startRz('both'));
+  w.querySelector('.rz-r').addEventListener('mousedown',startRz('x'));
+  w.querySelector('.rz-b').addEventListener('mousedown',startRz('y'));
+  window.addEventListener('mousemove',e=>{
+    if(drag){
+      if(w._snap){const pw=(w._prev?w._prev.w:720);w.style.width=pw+'px';w._snap=null;dx=Math.min(dx,pw-60);}
+      w.style.left=Math.max(0,Math.min(window.innerWidth-80,e.clientX-dx))+'px';
+      w.style.top=Math.max(30,Math.min(window.innerHeight-60,e.clientY-dy))+'px';
+    }
+    if(rsz){const maxW=window.innerWidth-w.offsetLeft,maxH=window.innerHeight-46-w.offsetTop;
+      if(rsz==='x'||rsz==='both')w.style.width=Math.max(320,Math.min(maxW,rw+(e.clientX-rx)))+'px';
+      if(rsz==='y'||rsz==='both')w.style.height=Math.max(200,Math.min(maxH,rh+(e.clientY-ry)))+'px';}});
+  window.addEventListener('mouseup',e=>{
+    if(drag){if(e.clientX<=6)snapWin('left');else if(e.clientX>=window.innerWidth-6)snapWin('right');else if(e.clientY<=32)snapWin('max');}
+    drag=false;rsz=null;});
   if(opts.onReady)opts.onReady(body,w);
   bringFront(w);syncTask();return w;}
 
