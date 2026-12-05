@@ -353,6 +353,8 @@ BIN.cp=(a,c)=>{const f=a.filter(x=>!x.startsWith('-'));if(f.length<2)return{out:
   if(!par||!canWrite(par,c.euid))return{out:'cp: '+f[1]+': 권한이 거부됨',code:1};
   par.c[name]=JSON.parse(JSON.stringify(src,(k,v)=>k==='run'?undefined:v));par.c[name].owner=c.euid;if(src.run)par.c[name].run=src.run;return{out:'',code:0};};
 BIN.mv=(a,c)=>{const r=BIN.cp(a,c);if(r.code)return r;return BIN.rm([a.filter(x=>!x.startsWith('-'))[0]],c);};
+BIN.nano=(a)=>{const f=a.find(x=>!x.startsWith('-'));if(!f)return{out:'사용법: nano <파일>',code:1,cls:'err'};const n=getByPath(f);if(n&&n.t==='d')return{out:'nano: '+f+': 디렉터리입니다',code:1,cls:'err'};openEditorFile(f);return{out:'nano: '+f+' 편집 창을 열었습니다. (저장: Ctrl+S 또는 저장 버튼)',code:0,cls:'muted'};};
+BIN.vim=BIN.nano;BIN.vi=BIN.nano;
 BIN.chmod=(a,c)=>{const f=a.filter(x=>!x.startsWith('-'));if(f.length<2)return{out:'chmod: 사용법 chmod MODE FILE',code:1};let mode=f[0];
   for(const p of f.slice(1)){const node=getByPath(p);if(!node)return{out:'chmod: '+p+': 없음',code:1};if(node.owner!==c.euid&&c.euid!=='root')return{out:'chmod: '+p+': 권한이 거부됨',code:1};
     if(/^[0-7]{3,4}$/.test(mode))node.mode=mode;
@@ -1407,6 +1409,23 @@ function openMemo(id){const it=findItem(id);if(!it)return;const wk='u_'+id;
     bar.querySelector('.msave').onclick=doSave;
     body.appendChild(bar);body.appendChild(ta);setTimeout(()=>ta.focus(),50);}});
   const i=w.querySelector('.wh .i');if(i)i.innerHTML=ICONS.notes||'';return w;}
+function saveEditorFile(abs,content){const parts=resolvePath(abs),par=parentOf(parts),nm=parts[parts.length-1];if(!par||par.t!=='d')return false;const ex=par.c[nm];
+  if(ex){if(ex.t!=='f')return false;if(!canWrite(ex,UID))return false;ex.data=content;}
+  else{if(!canWrite(par,UID))return false;par.c[nm]=file(content,UID);}
+  if(ACTIVE===null)syncDesktopFromVFS();return true;}
+function openEditorFile(p){const parts=resolvePath(p);const abs='/'+parts.join('/');const name=parts[parts.length-1]||abs;const wk='edit_'+abs;
+  const w=makeWindow(wk,'nano — '+name,'',{w:580,h:430,onReady:(body)=>{
+    const bar=document.createElement('div');bar.style.cssText='padding:6px 10px;background:#1b1e24;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex:none';
+    bar.innerHTML='<span style="font-size:12px;color:#9aa0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(abs)+'</span><span style="flex:1"></span><span class="estat" style="font-size:11px"></span><button class="esave" style="background:var(--accent);border:none;color:#06210f;font-weight:700;border-radius:3px;padding:5px 14px;font-size:12px;cursor:pointer">저장 (Ctrl+S)</button>';
+    const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.cssText='flex:1;background:#13131a;color:#e7e7ea;border:none;outline:none;resize:none;font:13px/1.6 var(--mono);padding:14px';
+    const stat=bar.querySelector('.estat');const mark=(t,c)=>{stat.textContent=t;stat.style.color=c;};
+    const cur=getByPath(abs);ta.value=(cur&&cur.t==='f')?(cur.data||''):'';mark(cur?'불러옴':'새 파일','#6fae7f');
+    const save=()=>{const ok=saveEditorFile(abs,ta.value);mark(ok?'저장됨 ✓':'저장 실패(권한/경로)',ok?'#6fae7f':'#e0744f');};
+    ta.oninput=()=>mark('● 저장 안 됨','#e0a60a');
+    ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();save();}});
+    bar.querySelector('.esave').onclick=save;
+    body.appendChild(bar);body.appendChild(ta);setTimeout(()=>ta.focus(),50);}});
+  const i=w.querySelector('.wh .i');if(i)i.innerHTML=ICONS.code||ICONS.notes||'';return w;}
 function openFolder(id){const it=findItem(id);if(!it)return;const wk='u_'+id;
   const w=makeWindow(wk,'폴더 — '+it.name,'',{w:520,h:380,onReady:(body)=>{renderFolder(body,id);}});
   const i=w.querySelector('.wh .i');if(i)i.innerHTML=FOLDER_ICO;return w;}
