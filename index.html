@@ -1636,265 +1636,411 @@ function armBtn(b,confirmLabel,run){const orig=b.textContent;let armed=false,tm=
 const STUDY=[
 {id:'start',title:'CTF 시작하기 (노베용)',html:`
 <h3>CTF가 뭐예요?</h3>
-<p>CTF(Capture The Flag)는 "깃발 뺏기"라는 뜻의 해킹 연습 게임입니다. 각 문제에는 <code>HACK{...}</code> 같은 <b>플래그</b>(정답 문자열)가 숨어 있고, 시스템을 조사·공격해서 그 플래그를 찾아내면 통과입니다. 실제 해킹 기술을 <b>안전하고 합법적인 연습장</b>에서 배우는 방법이에요.</p>
-<h4>이 OS에서 문제 푸는 법 (완전 처음이라면)</h4>
+<p>CTF(Capture The Flag)는 "깃발 뺏기"라는 해킹 연습 게임입니다. 각 문제에 <code>HACK{...}</code> 같은 <b>플래그</b>(정답 문자열)가 숨어 있고, 시스템을 조사·공격해 그걸 찾으면 통과입니다. 실제 해킹 기술을 <b>합법적인 연습장</b>에서 배우는 방법이에요.</p>
+<h4>CTF의 종류</h4>
 <ul>
-<li>바탕화면에서 <b>CTF</b> 아이콘을 엽니다. 왼쪽에 문제 목록(트랙별)이 있습니다.</li>
-<li>문제를 고르면 설명·진행 단계·힌트가 나옵니다. <b>힌트</b>는 정답을 직접 주지 않고 방향만 알려 줍니다.</li>
-<li><b>터미널</b> 아이콘을 열고, 거기서 명령을 입력해 문제를 풉니다. 플래그를 찾으면 그 <code>HACK{...}</code> 전체를 터미널에 그대로 입력하면 통과됩니다.</li>
-<li>막히면 이 <b>공부 노트</b>에서 관련 주제를 먼저 읽으세요. 모든 개념을 노베 기준으로 설명합니다.</li>
+<li><b>Jeopardy(퀴즈형)</b>: 카테고리별 문제를 풀어 점수 획득. 이 OS가 이 방식입니다.</li>
+<li><b>Attack-Defense</b>: 팀마다 서버를 받아 내 서버는 방어하고 상대는 공격.</li>
 </ul>
-<div class="tip">팁: 창은 좌/우로 반반 붙일 수 있어요(타이틀바의 작은 사각형 버튼). CTF 문제를 왼쪽, 터미널을 오른쪽에 두고 보면서 풀면 편합니다.</div>
-<h4>플래그 제출</h4>
-<p>플래그를 찾으면 터미널에 <code>HACK{...}</code> 를 그대로 붙여 엔터를 치면 "해결"로 기록됩니다. 로그인하면 진행 상황이 계정에 저장돼 다른 기기에서도 이어집니다.</p>
-<h4>마음가짐</h4>
-<p>처음엔 하나도 모르는 게 당연합니다. "이 상황에서 어떤 명령이 맞을까?"를 떠올리는 연습이 실력입니다. 답을 외우지 말고, <b>왜 그렇게 되는지</b> 이해하세요.</p>
+<h4>대표 카테고리</h4>
+<ul>
+<li><b>Web</b> 웹 취약점 · <b>Pwn</b> 바이너리 익스플로잇 · <b>Reversing</b> 역공학</li>
+<li><b>Crypto</b> 암호 · <b>Forensics</b> 포렌식 · <b>Misc/OSINT</b> 기타·정보수집</li>
+</ul>
+<h4>문제 푸는 법 (이 OS에서)</h4>
+<ol class="ctf-stage">
+<li>바탕화면 <b>CTF</b> 아이콘 → 트랙별 문제 목록</li>
+<li>문제 선택 → 설명·단계·힌트 확인 (힌트는 방향만, 정답은 안 줌)</li>
+<li><b>터미널</b>에서 명령으로 조사·공격 → 플래그 발견</li>
+<li>찾은 <code>HACK{...}</code> 를 터미널에 그대로 입력 → 통과</li>
+</ol>
+<h4>문제 접근 사고법</h4>
+<p>"무엇이 주어졌나? → 무엇을 알아내야 하나? → 어떤 도구가 이 상황에 맞나?" 순으로 생각하세요. 처음엔 <b>공부 노트</b>의 관련 주제를 먼저 읽고 터미널에서 하나씩 시도하는 게 정석입니다.</p>
+<div class="tip">창을 좌/우 반반으로 붙여(타이틀바 ◧◨) CTF 설명을 왼쪽, 터미널을 오른쪽에 두면 편합니다. 로그인하면 진행 상황이 계정에 저장돼 다른 기기에서도 이어집니다.</div>
 `},
 {id:'linux-basics',title:'리눅스 완전 기초',html:`
 <h3>리눅스가 뭐예요?</h3>
-<p>리눅스는 서버·해킹 환경에서 가장 많이 쓰는 운영체제입니다. 창을 클릭하는 대신 <b>터미널(명령어)</b>로 대부분을 조작합니다. 해커가 리눅스를 쓰는 이유는, 명령 하나로 수천 개 파일을 다루고 자동화할 수 있기 때문입니다.</p>
-<h4>파일시스템 = 하나의 큰 나무</h4>
-<p>리눅스의 모든 것은 <code>/</code>(루트)에서 시작하는 하나의 트리입니다. 윈도우의 C:, D: 같은 드라이브 구분이 없습니다.</p>
+<p>서버·해킹에서 가장 많이 쓰는 운영체제. 창 클릭 대신 <b>터미널(명령)</b>로 조작합니다. 명령 하나로 수천 파일을 다루고 자동화할 수 있어 해커의 기본 환경입니다.</p>
+<h4>파일시스템 = 하나의 나무</h4>
+<p>모든 것이 <code>/</code>(루트)에서 시작하는 하나의 트리. 윈도우의 C:, D: 구분이 없습니다.</p>
 <ul>
-<li><code>/</code> — 최상위 루트</li>
-<li><code>/home/사용자</code> — 내 홈 디렉터리. 터미널을 열면 보통 여기서 시작합니다. 줄여서 <code>~</code>.</li>
-<li><code>/etc</code> — 설정 파일들 (passwd, hosts, crontab 등)</li>
-<li><code>/var</code> — 로그·가변 데이터 (<code>/var/log</code>)</li>
-<li><code>/tmp</code> — 임시 파일 (누구나 쓰기 가능)</li>
-<li><code>/root</code> — 관리자(root)의 홈. 일반 사용자는 못 들어감</li>
-<li><code>/bin /usr/bin</code> — 실행 가능한 명령(프로그램)들이 있는 곳</li>
+<li><code>/</code> 최상위 · <code>/home/사용자</code>(=<code>~</code>) 내 홈 · <code>/root</code> 관리자 홈(일반 사용자 접근 불가)</li>
+<li><code>/etc</code> 설정(passwd, hosts, crontab) · <code>/var/log</code> 로그 · <code>/tmp</code> 임시(누구나 쓰기)</li>
+<li><code>/bin /usr/bin</code> 명령 프로그램 · <code>/opt /srv</code> 추가 앱·서비스 · <code>/dev</code> 장치 · <code>/proc</code> 프로세스 정보</li>
 </ul>
 <h4>절대경로 vs 상대경로</h4>
 <ul>
-<li><b>절대경로</b>: <code>/</code> 로 시작. 어디서든 같은 곳을 가리킴. 예: <code>/etc/passwd</code></li>
-<li><b>상대경로</b>: 현재 위치 기준. <code>.</code>=현재 폴더, <code>..</code>=상위 폴더. 예: <code>../logs/x.txt</code></li>
+<li><b>절대</b>: <code>/</code> 로 시작, 어디서든 동일 (<code>/etc/passwd</code>)</li>
+<li><b>상대</b>: 현재 위치 기준. <code>.</code> 현재, <code>..</code> 상위, <code>~</code> 홈 (<code>../logs/x.txt</code>)</li>
 </ul>
-<h4>명령어 기본 구조</h4>
-<p><code>명령 [옵션] [대상]</code> 형태입니다. 예: <code>ls -l /home</code> → <code>ls</code>(명령) <code>-l</code>(옵션: 자세히) <code>/home</code>(대상). 옵션은 보통 <code>-</code> 로 시작합니다.</p>
-<div class="tip">길을 잃으면 <code>pwd</code>(내 위치), <code>ls</code>(여기 뭐 있나), <code>cd ~</code>(홈으로). 이 셋만 알아도 돌아다닐 수 있습니다.</div>
+<h4>명령 구조</h4>
+<p><code>명령 [옵션] [대상]</code>. 예 <code>ls -l /home</code>. 옵션은 보통 <code>-</code>(짧은) 또는 <code>--</code>(긴). <code>man 명령</code> 으로 설명을 볼 수 있습니다.</p>
+<h4>권한 첫걸음</h4>
+<p><code>ls -l</code> 의 맨 앞 <code>-rwxr-xr--</code> 는 (파일종류)(소유자)(그룹)(기타) 권한입니다. r=읽기, w=쓰기, x=실행. 권한이 없으면 "Permission denied". 자세한 건 "운영체제·권한" 주제 참고.</p>
+<div class="tip">길 잃으면: <code>pwd</code>(내 위치) · <code>ls -la</code>(여기 뭐 있나, 숨김 포함) · <code>cd ~</code>(홈). 이 셋이 나침반입니다.</div>
 `},
 {id:'shell',title:'셸 · 명령어 치트시트',html:`
 <h3>셸(bash)이란</h3>
-<p>셸은 당신이 친 명령을 받아 실행해 주는 프로그램입니다. 명령의 출력을 다른 명령으로 넘기거나(파이프), 파일로 저장하는(리다이렉션) 조합이 강력합니다.</p>
+<p>당신의 명령을 받아 실행하는 프로그램. 명령 출력을 다른 명령으로 넘기는(파이프) 조합이 강력합니다.</p>
 <h4>이동·탐색</h4>
 <ul>
-<li><code>pwd</code> 현재 경로 / <code>cd 폴더</code> 이동 / <code>cd ..</code> 상위 / <code>cd ~</code> 홈</li>
-<li><code>ls</code> 목록 / <code>ls -l</code> 자세히 / <code>ls -a</code> 숨김 포함 / <code>ls -la</code> 둘 다</li>
-<li><code>find / -name 이름 2&gt;/dev/null</code> 이름으로 파일 찾기</li>
-<li><code>grep 패턴 파일</code> 파일에서 패턴 찾기 / <code>grep -r 패턴 폴더</code> 폴더 전체 재귀 / <code>grep -v</code> 패턴 제외 / <code>grep -i</code> 대소문자 무시</li>
+<li><code>pwd</code> 위치 · <code>cd</code> 이동 · <code>cd ..</code> 상위 · <code>cd ~</code> 홈 · <code>cd -</code> 직전 위치</li>
+<li><code>ls -l</code> 자세히 · <code>ls -a</code> 숨김 · <code>ls -la</code> 둘 다 · <code>ls -R</code> 재귀</li>
+<li><code>find / -name 이름 2&gt;/dev/null</code> 이름으로 찾기 · <code>find / -perm -4000</code> SUID 찾기</li>
+<li><code>grep 패턴 파일</code> · <code>grep -r</code> 재귀 · <code>grep -v</code> 제외 · <code>grep -i</code> 대소문자무시 · <code>grep -o</code> 매치부분만 · <code>grep -c</code> 개수</li>
 </ul>
 <h4>읽기·가공</h4>
 <ul>
-<li><code>cat 파일</code> 전체 출력 / <code>head</code> 앞부분 / <code>tail</code> 끝부분 / <code>wc -l</code> 줄 수</li>
-<li><code>cut -d구분자 -f번호</code> 열 자르기 (예: <code>cut -d: -f1</code>)</li>
-<li><code>sort</code> 정렬 / <code>sort -n</code> 숫자 정렬 / <code>uniq -c</code> 중복 세기</li>
-<li><code>tr 집합1 집합2</code> 문자 치환 / <code>rev</code> 줄 뒤집기</li>
-<li><code>strings 파일</code> 바이너리 속 문자열 / <code>xxd 파일</code> 16진수 덤프 / <code>file 파일</code> 종류 판별</li>
-<li><code>base64 -d 파일</code> base64 디코드</li>
+<li><code>cat</code> 전체 · <code>head -n N</code> 앞 N줄 · <code>tail -n N</code> 끝 N줄 · <code>wc -l</code> 줄수</li>
+<li><code>cut -d구분자 -f번호</code> 열 자르기 · <code>sort</code> / <code>sort -n</code> 숫자 / <code>sort -r</code> 역순</li>
+<li><code>uniq</code> 인접 중복 제거 · <code>uniq -c</code> 개수 세기 (보통 sort 먼저)</li>
+<li><code>tr 집합1 집합2</code> 치환 · <code>tr -d 집합</code> 삭제 · <code>rev</code> 줄 뒤집기</li>
+<li><code>strings</code> 바이너리 문자열 · <code>xxd</code> 16진 덤프 · <code>file</code> 종류 · <code>base64 -d</code> 디코드 · <code>stat</code> 파일 상세</li>
 </ul>
-<h4>파이프 | 와 리다이렉션 &gt;</h4>
-<p><code>|</code> 는 앞 명령의 출력을 뒤 명령의 입력으로 넘깁니다. 레고 블록처럼 이어 붙여요:</p>
+<h4>파이프 | · 리다이렉션 &gt; · 글롭 *</h4>
 <ul>
-<li><code>cat data | base64 -d | rev</code> — 디코드 후 뒤집기</li>
-<li><code>sort x | uniq -c | sort -n</code> — 빈도 세어 정렬</li>
-<li><code>echo hi &gt; memo.txt</code> — 출력을 파일로 저장(덮어쓰기), <code>&gt;&gt;</code> 는 이어쓰기</li>
+<li><code>cat x | base64 -d | rev</code> 레고처럼 연결</li>
+<li><code>echo hi &gt; f</code> 저장(덮어쓰기) · <code>&gt;&gt;</code> 이어쓰기 · <code>2&gt;/dev/null</code> 에러 숨기기</li>
+<li><code>*</code> 아무 문자열, <code>?</code> 한 글자 (<code>ls *.txt</code>)</li>
+<li>따옴표: 공백·특수문자가 든 인자는 <code>"..."</code> 로 감쌉니다</li>
 </ul>
-<h4>권한·신분</h4>
+<h4>변수·권한·기타</h4>
 <ul>
-<li><code>whoami</code> 나 누구 / <code>id</code> 내 UID·그룹 / <code>chmod +r 파일</code> 읽기 권한 부여</li>
-<li><code>sudo -l</code> 내가 root로 쓸 수 있는 명령 / <code>env</code> 환경변수 / <code>echo $VAR</code> 변수 값</li>
+<li><code>echo $VAR</code> 변수값 · <code>env</code> 전체 · <code>export VAR=값</code> 설정</li>
+<li><code>whoami</code> · <code>id</code> · <code>sudo -l</code> · <code>chmod +x f</code> 실행권한 · <code>chmod 644 f</code> 숫자권한</li>
+<li>명령 연결: <code>;</code> 순차, <code>&amp;&amp;</code> 성공시, <code>|</code> 파이프</li>
 </ul>
-<h4>이 OS 셸의 편의기능</h4>
+<div class="tip">이 OS 셸: 위 방향키=이전 명령, 드래그+Ctrl+C/V=복붙, <code>mkdir/touch/nano/rm</code> 로 바탕화면 폴더·메모를 직접 만들고 지울 수 있습니다(아이콘 실시간 동기화).</div>
+`},
+{id:'regex',title:'정규표현식 기초',html:`
+<h3>정규표현식(regex)이란</h3>
+<p>"패턴으로 문자열을 찾는 언어". grep·검색·필터에서 강력합니다. 로그에서 IP·이메일·토큰을 골라낼 때 필수입니다.</p>
+<h4>기본 메타문자</h4>
 <ul>
-<li>위 방향키 = 이전 명령 / 드래그+Ctrl+C·Ctrl+V = 복붙 / <code>clear</code> = 화면 지우기</li>
-<li><code>mkdir</code> <code>touch</code> <code>nano</code> <code>rm</code> 으로 바탕화면 폴더·메모를 직접 만들고 지울 수 있습니다(아이콘과 실시간 동기화).</li>
+<li><code>.</code> 아무 한 글자 · <code>*</code> 앞 문자 0회 이상 · <code>+</code> 1회 이상 · <code>?</code> 0 또는 1회</li>
+<li><code>^</code> 줄 시작 · <code>$</code> 줄 끝 · <code>[abc]</code> a/b/c 중 하나 · <code>[^abc]</code> 그 외 · <code>[0-9]</code> 숫자</li>
+<li><code>\d</code> 숫자 · <code>\w</code> 영숫자_ · <code>\s</code> 공백 · <code>|</code> 또는 · <code>( )</code> 그룹</li>
 </ul>
+<h4>grep 에서 쓰기</h4>
+<ul>
+<li><code>grep "HACK{" f</code> 리터럴 검색(중괄호는 기본 grep에선 문자)</li>
+<li><code>grep -E "ab+c" f</code> 확장 정규식 사용(+, ?, | 활성)</li>
+<li><code>grep -o "HACK{[^}]*}" f</code> 플래그 부분만 추출</li>
+<li><code>grep -E "[0-9]{1,3}(\.[0-9]{1,3}){3}" f</code> IP 주소 찾기</li>
+</ul>
+<div class="tip">CTF에서 "로그 수천 줄 중 한 패턴"을 찾을 때, 정확한 정규식 하나가 몇 시간을 아껴 줍니다.</div>
+`},
+{id:'numbers',title:'진법 · 비트 · 인코딩 표',html:`
+<h3>컴퓨터가 쓰는 숫자</h3>
+<p>컴퓨터는 2진수(비트), 사람은 보기 편하게 16진수(hex)를 씁니다. 리버싱·포너블·crypto의 기초입니다.</p>
+<h4>진법</h4>
+<ul>
+<li><b>2진(binary)</b> 0,1 · <b>10진</b> 평소 쓰는 수 · <b>16진(hex)</b> 0~9,A~F (접두 <code>0x</code>)</li>
+<li>1바이트 = 8비트 = 16진수 2자리. 예: <code>0xFF</code> = 255 = <code>11111111</code></li>
+</ul>
+<h4>ASCII (문자↔숫자)</h4>
+<ul>
+<li><code>0x41</code>=65='A' · <code>0x61</code>=97='a' · <code>0x30</code>=48='0' · <code>0x20</code>=32=공백 · <code>0x0a</code>=줄바꿈</li>
+<li>'A'~'Z' = 0x41~0x5A, 'a'~'z' = 0x61~0x7A, '0'~'9' = 0x30~0x39</li>
+</ul>
+<h4>비트 연산</h4>
+<ul>
+<li><b>AND</b>(&amp;) 둘 다 1 · <b>OR</b>(|) 하나라도 1 · <b>XOR</b>(^) 다르면 1 · <b>NOT</b>(~) 반전</li>
+<li><b>XOR 암호</b>: <code>평문 ^ 키 = 암호문</code>, 그리고 <code>암호문 ^ 키 = 평문</code>. 같은 키로 두 번 XOR하면 원문 복구 — crypto 단골입니다.</li>
+<li>시프트: <code>&lt;&lt;</code> 왼쪽(×2), <code>&gt;&gt;</code> 오른쪽(÷2)</li>
+</ul>
+<div class="tip"><code>xxd</code> 로 바이트를 hex로 보고, ASCII 표로 문자를 읽으세요. 깨져 보이는 데이터도 바이트로 보면 규칙이 보입니다.</div>
 `},
 {id:'net',title:'네트워크 기초',html:`
 <h3>컴퓨터는 어떻게 대화하나</h3>
-<p>데이터는 여러 계층을 거쳐 전달됩니다. 해킹의 정찰(recon)은 "상대가 어떤 서비스를 열어 두었나"를 알아내는 것에서 시작합니다.</p>
-<h4>IP 주소 · 포트</h4>
-<p><code>IP</code> = 어느 컴퓨터, <code>포트</code> = 그 컴퓨터의 어느 서비스. 한 서버가 여러 포트로 여러 서비스를 동시에 돌립니다.</p>
+<p>데이터는 여러 계층을 거쳐 전달됩니다. 정찰(recon)은 "상대가 어떤 서비스를 열어 두었나"를 알아내는 것에서 시작합니다.</p>
+<h4>OSI 7계층 (간단히)</h4>
 <ul>
-<li>22 SSH(원격 셸) · 80 HTTP(웹) · 443 HTTPS · 21 FTP · 25 SMTP(메일) · 53 DNS · 3306 MySQL · 3389 RDP</li>
-<li>포트 범위 0~65535, 1024 미만은 "잘 알려진 포트".</li>
+<li>L1 물리 · L2 데이터링크(MAC, 스위치) · L3 네트워크(IP, 라우터) · L4 전송(TCP/UDP, 포트)</li>
+<li>L5~L7 세션·표현·응용(HTTP, DNS, TLS). CTF는 주로 L3~L7을 다룹니다.</li>
 </ul>
+<h4>IP · 포트 · MAC</h4>
+<ul>
+<li><b>IP</b> 어느 컴퓨터(논리 주소) · <b>MAC</b> 랜카드 고유주소(물리) · <b>포트</b> 그 컴퓨터의 어느 서비스</li>
+<li>사설 IP: 10.x, 172.16~31.x, 192.168.x (내부망). 공인 IP는 인터넷에 직접 노출.</li>
+</ul>
+<h4>자주 보는 포트</h4>
+<p>22 SSH · 80 HTTP · 443 HTTPS · 21 FTP · 23 Telnet · 25 SMTP · 53 DNS · 3306 MySQL · 3389 RDP · 445 SMB</p>
 <h4>TCP vs UDP</h4>
-<p><b>TCP</b>는 연결을 맺고(SYN→SYN/ACK→ACK 3단계 악수) 순서·도착을 보장 — 웹·SSH. <b>UDP</b>는 연결 없이 빠르게 — DNS·영상. 신뢰성 ↔ 속도의 교환입니다.</p>
-<h4>DNS</h4>
-<p>도메인(example.com)을 IP로 바꿔 줍니다. <code>/etc/hosts</code> 파일은 로컬에서 도메인→IP를 강제 지정 — 내부망 호스트 접근에 자주 씁니다.</p>
+<p><b>TCP</b> 연결형(3-way handshake SYN→SYN/ACK→ACK), 순서·도착 보장 — 웹·SSH. <b>UDP</b> 비연결, 빠름 — DNS·영상.</p>
+<h4>DNS와 hosts</h4>
+<p>도메인→IP 변환이 DNS. <code>/etc/hosts</code> 는 로컬에서 도메인→IP를 강제 지정 — 내부 호스트 접근에 자주 씁니다.</p>
 <h4>정찰 도구</h4>
-<ul>
-<li><code>nmap 호스트</code> — 열린 포트 스캔</li>
-<li><code>nc 호스트 포트</code> — 그 포트에 직접 접속해 배너·응답 확인</li>
-<li><code>ping 호스트</code> — 살아 있는지 / <code>netstat</code> — 현재 연결</li>
-<li><code>curl URL</code> — 웹 서비스에 요청</li>
-</ul>
-<div class="tip">순서: nmap으로 포트 찾기 → 이상한 포트에 nc/curl로 말 걸기 → 배너·응답에서 단서. 6·15·24장에서 실습합니다.</div>
+<ul><li><code>nmap 호스트</code> 포트 스캔 · <code>nc 호스트 포트</code> 직접 접속/배너 · <code>ping</code> 생존확인 · <code>curl URL</code> 웹요청 · <code>netstat</code> 연결확인</li></ul>
+<div class="tip">순서: nmap으로 포트 → 이상한 포트에 nc/curl → 배너·응답에서 단서. 6·15·24장 실습.</div>
 `},
 {id:'http',title:'HTTP 상세',html:`
 <h3>HTTP = 웹의 대화 규칙</h3>
-<p>브라우저(클라이언트)가 <b>요청</b>을 보내면 서버가 <b>응답</b>합니다. 요청의 모든 부분은 사용자가 조작할 수 있다는 걸 기억하세요.</p>
-<h4>요청 메서드</h4>
-<ul>
-<li><code>GET</code> 데이터 가져오기 (URL에 파라미터: <code>?id=1</code>)</li>
-<li><code>POST</code> 데이터 보내기 (로그인·글쓰기, 본문에 담김)</li>
-<li>PUT/DELETE/PATCH 등도 있음</li>
-</ul>
+<p>브라우저가 <b>요청</b>하면 서버가 <b>응답</b>합니다. 요청의 모든 부분(URL·헤더·쿠키·본문)은 사용자가 조작할 수 있습니다.</p>
+<h4>요청 구조</h4>
+<p><code>GET /path?id=1 HTTP/1.1</code> + 헤더들 + (POST면) 본문. 메서드: <b>GET</b>(가져오기, 파라미터는 URL), <b>POST</b>(보내기, 본문), PUT/DELETE/PATCH 등.</p>
 <h4>상태 코드</h4>
+<ul><li>2xx 성공(200) · 3xx 이동(301/302) · 4xx 클라 오류(401 인증필요, 403 금지, 404 없음) · 5xx 서버오류(500)</li></ul>
+<h4>주요 헤더</h4>
 <ul>
-<li>2xx 성공 (200 OK) / 3xx 이동 (301, 302) / 4xx 클라이언트 오류 (401 인증필요, 403 금지, 404 없음) / 5xx 서버 오류 (500)</li>
+<li><code>Host</code> 대상 도메인 · <code>User-Agent</code> 브라우저 · <code>Cookie</code> 쿠키 · <code>Authorization</code> 인증토큰</li>
+<li><code>Content-Type</code> 본문 형식 · <code>X-Forwarded-For</code> 원래 클라 IP(위조 가능!) · <code>Referer</code> 이전 페이지</li>
 </ul>
-<h4>헤더 · 쿠키</h4>
-<p>헤더는 요청/응답의 부가정보(브라우저 종류, 콘텐츠 타입 등). <b>쿠키</b>는 로그인 상태 등을 기억하려고 서버가 발급해 브라우저가 매 요청에 되돌려 보내는 값입니다.</p>
-<h4>curl로 직접 요청하기</h4>
+<h4>쿠키·세션</h4>
+<p>HTTP는 상태가 없어 로그인 상태를 <b>쿠키</b>로 기억. 서버는 <b>세션ID</b>를 쿠키로 주고 서버측에 상태 저장. 쿠키 값(role=user 등)을 서버가 검증 안 하면 위조로 권한 상승 가능.</p>
+<h4>HTTPS / TLS</h4>
+<p>HTTP + 암호화(TLS). 도청·변조를 막습니다. 인증서로 서버 신원 확인. 평문 HTTP는 중간에서 ID/PW가 보일 수 있습니다(포렌식 문제 단골).</p>
+<h4>curl로 직접 요청</h4>
 <ul>
-<li><code>curl http://host/path</code> 기본 GET</li>
-<li><code>curl -i ...</code> 응답 헤더까지 보기</li>
-<li><code>curl -b "role=admin" ...</code> 쿠키 붙이기</li>
-<li><code>curl -H "X-Forwarded-For: 127.0.0.1" ...</code> 헤더 추가</li>
-<li><code>curl -d "user=a&pass=b" ...</code> POST 데이터 보내기</li>
+<li><code>curl -i URL</code> 헤더까지 · <code>curl -b "role=admin" URL</code> 쿠키 · <code>curl -H "헤더: 값" URL</code> 헤더추가 · <code>curl -d "a=1&b=2" URL</code> POST</li>
 </ul>
-<div class="warn">핵심: 쿠키·헤더·파라미터는 전부 클라이언트가 보내는 값이라 위조 가능합니다. 서버가 이를 검증 없이 믿으면 취약점이 됩니다. 7·14·23장에서 실습합니다.</div>
+<div class="warn">핵심: 쿠키·헤더·파라미터는 전부 위조 가능. 서버가 검증 없이 믿으면 취약점. 7·14·23장 실습.</div>
 `},
-{id:'web',title:'웹 취약점',html:`
+{id:'web',title:'웹 취약점 (기본)',html:`
 <h3>웹이 왜 가장 많이 뚫리나</h3>
-<p>웹앱은 입력받는 곳이 많고(로그인, 검색, 업로드, 파라미터), 그 입력을 DB·파일·HTML에 그대로 쓰면 취약점이 생깁니다. 제1원칙: <b>사용자 입력은 절대 신뢰하지 않는다.</b></p>
-<h4>대표 취약점</h4>
-<ul>
-<li><b>SQL 인젝션</b>: 입력이 DB 쿼리에 그대로 → <code>' OR '1'='1</code> 로 로그인 우회, <code>UNION SELECT</code> 로 데이터 탈취.</li>
-<li><b>XSS(교차 사이트 스크립팅)</b>: 입력이 HTML에 그대로 출력 → 스크립트를 심어 다른 사용자 브라우저에서 실행(쿠키 탈취).</li>
-<li><b>경로 탐색(LFI)</b>: <code>../../etc/passwd</code> 로 웹 루트 밖 파일 읽기.</li>
-<li><b>IDOR</b>: <code>?id=1</code>→<code>id=2</code> 로 남의 자원 접근(소유권 미검증).</li>
-<li><b>인증/인가 미비</b>: 쿠키 role 위조, 숨은 관리자 경로, robots.txt·.git 노출.</li>
-<li><b>헤더 신뢰</b>: X-Forwarded-For 등으로 내부/외부 판단 → 위조로 우회.</li>
-</ul>
-<h4>웹 정찰 순서</h4>
-<ol class="ctf-stage"><li>robots.txt, 소스보기, /admin 같은 흔한 경로 확인</li><li>파라미터·쿠키·헤더를 바꿔 보며 반응 관찰</li><li>fuzzer로 숨은 경로 탐색, SQLscan으로 주입 테스트</li></ol>
+<p>입력받는 곳이 많고(로그인·검색·업로드·파라미터), 그 입력을 DB·파일·HTML에 그대로 쓰면 취약점이 생깁니다. 제1원칙: <b>사용자 입력은 신뢰하지 않는다.</b></p>
+<h4>SQL 인젝션</h4>
+<p>입력이 DB 쿼리에 그대로 들어갈 때. <code>' OR '1'='1</code> 로 WHERE를 항상 참으로 만들어 로그인 우회, <code>UNION SELECT</code> 로 다른 테이블 탈취. <b>방어</b>: Prepared Statement(파라미터 바인딩).</p>
+<h4>XSS (교차 사이트 스크립팅)</h4>
+<p>입력이 HTML에 그대로 출력될 때 스크립트를 심어 다른 사용자 브라우저에서 실행(쿠키 탈취). 저장형/반사형/DOM형. <b>방어</b>: 출력 이스케이프, CSP.</p>
+<h4>경로 탐색 (LFI/디렉터리 트래버설)</h4>
+<p><code>../../etc/passwd</code> 로 웹 루트 밖 파일 읽기. <b>방어</b>: 경로 정규화·화이트리스트.</p>
+<h4>접근통제 미비 (IDOR)</h4>
+<p><code>?id=1</code>→<code>id=2</code> 로 남의 자원 접근. <b>방어</b>: 요청마다 소유권 검증.</p>
+<h4>인증/노출</h4>
+<p>쿠키 role 위조, 숨은 관리자 경로, robots.txt·.git·백업파일 노출, 헤더(X-Forwarded-For) 신뢰. <b>방어</b>: 서버측 검증, 민감 파일 비공개.</p>
+<h4>정찰 순서</h4>
+<ol class="ctf-stage"><li>robots.txt·소스보기·흔한 경로(/admin) 확인</li><li>파라미터·쿠키·헤더 바꿔 반응 관찰</li><li>fuzzer로 숨은 경로, SQLscan으로 주입 테스트</li></ol>
+`},
+{id:'websec2',title:'웹 취약점 (심화)',html:`
+<h3>한 단계 더</h3>
+<p>기본 취약점을 넘어, 실무·대회에서 자주 보는 고급 웹 취약점들입니다(개념 위주).</p>
+<h4>SSRF (서버측 요청 위조)</h4>
+<p>서버가 사용자가 준 URL로 대신 요청하게 만들어, 내부망·클라우드 메타데이터(<code>169.254.169.254</code>)에 접근. <b>방어</b>: 내부 주소 차단·화이트리스트.</p>
+<h4>CSRF (요청 위조)</h4>
+<p>로그인된 사용자가 모르게 악성 요청을 보내도록 유도(예: 비번 변경). <b>방어</b>: CSRF 토큰, SameSite 쿠키.</p>
+<h4>파일 업로드 취약점</h4>
+<p>서버가 업로드 파일 종류를 검증 안 하면 웹셸(.php 등) 업로드→실행. <b>방어</b>: 확장자·MIME·내용 검증, 실행 불가 경로 저장.</p>
+<h4>JWT (토큰) 약점</h4>
+<p>JWT는 header.payload.signature 구조(base64). 서버가 서명 검증을 소홀히 하면(<code>alg:none</code>, 약한 키) 토큰 위조로 권한 상승. payload는 base64라 누구나 디코드 가능(비밀 담지 말 것).</p>
+<h4>SSTI / 역직렬화</h4>
+<p>템플릿 엔진에 입력이 들어가면 서버측 코드 실행(SSTI). 신뢰 못 할 데이터를 객체로 복원(역직렬화)하면 RCE 위험. <b>방어</b>: 입력을 코드로 평가하지 않기.</p>
+<div class="warn">심화 취약점은 "서버가 신뢰하면 안 될 것을 신뢰"할 때 생깁니다. 공통 방어는 검증·최소권한·화이트리스트입니다.</div>
 `},
 {id:'arch',title:'컴퓨터 구조 · 메모리',html:`
 <h3>프로그램은 메모리에서 어떻게 도나</h3>
-<p>포너블(pwn)·리버싱을 하려면 메모리 구조를 알아야 합니다.</p>
+<h4>CPU와 실행</h4>
+<p>CPU는 메모리의 명령어(기계어)를 하나씩 읽어 실행합니다. 레지스터(고속 저장소): <code>RIP</code>(다음 실행 주소), <code>RSP</code>(스택 top), <code>RBP</code>(스택 기준), <code>RAX</code> 등.</p>
 <h4>메모리 영역</h4>
 <ul>
-<li><b>코드(text)</b> 실행 명령어 / <b>데이터·BSS</b> 전역 변수</li>
-<li><b>힙(heap)</b> 동적 할당(malloc), 위로 자람</li>
-<li><b>스택(stack)</b> 함수 지역변수·반환주소, 아래로 자람</li>
+<li><b>코드(text)</b> 명령어 · <b>데이터/BSS</b> 전역변수 · <b>힙</b> 동적할당(위로) · <b>스택</b> 지역변수·반환주소(아래로)</li>
 </ul>
+<h4>스택과 함수 호출</h4>
+<p>함수를 부르면 스택에 매개변수·지역변수·<b>반환주소</b>가 쌓입니다. 함수가 끝나면 그 반환주소로 돌아갑니다. 여기가 공격 포인트입니다.</p>
 <h4>버퍼 오버플로</h4>
-<p>함수 호출 시 스택에 "돌아갈 주소(return address)"가 저장됩니다. 입력 길이를 검사하지 않으면 버퍼를 넘겨 그 주소를 덮어쓸 수 있고, 공격자가 실행 흐름을 가로챕니다. CTF 포너블의 기본입니다.</p>
+<p>입력 길이 검사가 없으면 버퍼를 넘겨 인접 메모리(특히 반환주소)를 덮어씀. 반환주소를 공격자가 원하는 곳으로 바꾸면 실행 흐름 탈취. CTF pwn의 기초.</p>
 <h4>보호기법</h4>
+<ul><li><b>NX</b> 스택 실행금지(우회 ROP) · <b>Canary</b> 반환주소 앞 감시값 · <b>ASLR/PIE</b> 주소 무작위화 · <b>RELRO</b> GOT 보호</li></ul>
+<div class="tip">이 OS의 Tool▸pwns 로 checksec(보호기법 확인)과 오버플로 익스플로잇을 체험할 수 있습니다.</div>
+`},
+{id:'pwn',title:'리버싱 · 포너블 입문',html:`
+<h3>리버싱 vs 포너블</h3>
+<ul><li><b>리버싱(Reversing)</b>: 컴파일된 프로그램을 거꾸로 분석해 동작·숨은 값을 알아냄.</li>
+<li><b>포너블(Pwn)</b>: 프로그램의 메모리 버그를 공격해 흐름을 탈취(셸 획득).</li></ul>
+<h4>어셈블리 아주 기초</h4>
 <ul>
-<li><b>NX</b> 스택 실행 금지(우회: ROP) / <b>Canary</b> 반환주소 앞 감시값 / <b>ASLR·PIE</b> 주소 무작위화</li>
+<li><code>mov a, b</code> b를 a에 복사 · <code>add/sub</code> 더하기/빼기 · <code>cmp</code> 비교 · <code>jmp/je/jne</code> 점프</li>
+<li><code>call</code> 함수 호출(반환주소 push) · <code>ret</code> 반환(주소 pop해서 점프) · <code>push/pop</code> 스택</li>
 </ul>
-<h4>진수 · 바이트</h4>
-<p>컴퓨터는 2진수, 사람은 16진수(hex)로 읽습니다. 1바이트 = 8비트 = hex 2자리. <code>0x41</code> = 65 = 문자 'A'. <code>xxd</code>로 바이트를, <code>strings</code>로 문자열을 봅니다.</p>
+<h4>정적 분석 기본기</h4>
+<ul>
+<li><code>file</code> 로 종류/아키텍처 · <code>strings</code> 로 하드코딩된 문자열·비밀번호 · <code>xxd</code> 로 바이트 패턴</li>
+<li>실무 도구: Ghidra·IDA(디컴파일), gdb·pwndbg(디버깅), pwntools(익스 작성) — 개념만 알아두세요.</li>
+</ul>
+<h4>익스플로잇 흐름 (개념)</h4>
+<ol class="ctf-stage">
+<li>checksec 로 보호기법 확인(NX·Canary·PIE)</li>
+<li>취약 입력 지점과 버퍼 크기(offset) 파악</li>
+<li>offset만큼 패딩 + 덮어쓸 반환주소/ROP 체인 구성</li>
+<li>페이로드 전송 → 흐름 탈취 → 셸/플래그</li>
+</ol>
+<div class="tip">이 OS의 Tool▸pwns 에서 offset보다 긴 페이로드를 보내 오버플로가 성공하는 과정을 직접 보세요(8·11장).</div>
 `},
 {id:'os',title:'운영체제 · 권한',html:`
 <h3>프로세스와 권한</h3>
-<p>실행 중인 프로그램이 <b>프로세스</b>이고, 각 프로세스는 실행한 사용자의 권한을 가집니다. <code>root</code>(UID 0)는 전능, 일반 사용자는 제한적입니다.</p>
+<p>실행 중인 프로그램이 <b>프로세스</b>, 각자 실행한 사용자의 권한을 가집니다. <code>root</code>(UID 0)는 전능, 일반 사용자는 제한적.</p>
 <h4>권한 비트 (rwx)</h4>
-<p>파일마다 소유자/그룹/기타에 대해 <code>r</code>(읽기) <code>w</code>(쓰기) <code>x</code>(실행) 권한이 있습니다. <code>ls -l</code> 의 <code>-rwxr-xr--</code> 가 그것입니다. 숫자로는 r=4,w=2,x=1 → <code>chmod 755</code>.</p>
-<h4>SUID — 권한 상승의 열쇠</h4>
-<p>실행 파일에 <b>SUID</b> 비트(<code>-rws</code>, 숫자 <code>4755</code>)가 있으면, 누가 실행하든 <b>파일 소유자</b> 권한으로 돕니다. root 소유 SUID 프로그램을 악용하면 일반 사용자가 root가 될 수 있습니다.</p>
+<p>파일마다 소유자/그룹/기타에 r(4)·w(2)·x(1). <code>ls -l</code> 의 <code>-rwxr-xr--</code>. 숫자로 <code>chmod 754</code> = rwx r-x r--. 디렉터리의 x는 "들어가기" 권한.</p>
+<h4>SUID/SGID — 권한 상승의 열쇠</h4>
+<p>실행 파일에 <b>SUID</b>(<code>-rws</code>, <code>4755</code>)가 있으면 누가 실행하든 <b>소유자 권한</b>으로 돕니다. root 소유 SUID를 악용하면 일반 사용자가 root가 됩니다.</p>
+<h4>프로세스·작업</h4>
+<ul><li><code>ps</code> 프로세스 목록 · <code>id</code>/<code>whoami</code> 내 신분 · cron 예약작업(<code>/etc/crontab</code>)</li></ul>
 <h4>중요 파일</h4>
 <ul>
-<li><code>/etc/passwd</code> 계정 목록(읽기 가능) / <code>/etc/shadow</code> 비밀번호 해시(root만)</li>
-<li><code>/etc/hosts</code> 로컬 도메인 / <code>/etc/crontab</code> 예약 작업</li>
-<li><code>$PATH</code> 명령을 찾는 경로 목록 — 앞쪽에 가짜 명령을 심으면 가로채기(PATH 하이재킹)</li>
+<li><code>/etc/passwd</code> 계정(읽기 가능, UID·셸) · <code>/etc/shadow</code> 비번 해시(root만)</li>
+<li><code>/etc/hosts</code> 로컬 도메인 · <code>/etc/crontab</code> 예약 · <code>$PATH</code> 명령 검색 경로(하이재킹 주의)</li>
 </ul>
+<h4>사용자·그룹</h4>
+<p>UID 0은 root. <code>/etc/passwd</code> 에 UID 0 계정이 root 외에 또 있으면 백도어. 그룹으로 권한을 공유(예: sudo 그룹).</p>
 `},
 {id:'crypto',title:'암호 · 인코딩 · 해시',html:`
-<h3>인코딩 ≠ 암호화</h3>
-<div class="warn"><b>인코딩</b>(Base64·hex)은 누구나 되돌릴 수 있는 표현 방식, <b>암호화</b>는 키가 있어야 풉니다. CTF에선 "암호 같지만 사실 인코딩"이 아주 많습니다.</div>
+<h3>인코딩 ≠ 암호화 ≠ 해시</h3>
+<div class="warn"><b>인코딩</b>(Base64·hex)=표현방식(키 없이 복원) · <b>암호화</b>=키로 풀기 · <b>해시</b>=단방향(복원 불가). CTF에선 "암호 같지만 사실 인코딩"이 매우 많습니다.</div>
 <h4>인코딩</h4>
 <ul>
-<li><b>Base64</b> A-Z a-z 0-9 + /, 끝에 = 패딩 → <code>base64 -d</code></li>
-<li><b>Hex</b> 0x41=A → <code>xxd</code></li>
-<li><b>URL 인코딩</b> %20=공백, %2f=/</li>
+<li><b>Base64</b> A-Za-z0-9+/, = 패딩 → <code>base64 -d</code> · <b>Base32</b> 대문자+숫자</li>
+<li><b>Hex</b> 0x41=A → <code>xxd</code> · <b>URL</b> %20=공백 · <b>ASCII/decimal</b> 65=A</li>
 </ul>
 <h4>고전 암호</h4>
 <ul>
-<li><b>시저/ROT13</b> 알파벳 n칸 밀기 → <code>tr A-Za-z N-ZA-Mn-za-m</code> (ROT13)</li>
-<li><b>역순</b> → <code>rev</code></li>
+<li><b>시저/ROT13</b> n칸 밀기 → <code>tr A-Za-z N-ZA-Mn-za-m</code> · <b>Vigenère</b> 키워드 반복 시저 · <b>치환/Atbash</b> 대칭 치환 · <b>역순</b> → <code>rev</code></li>
+</ul>
+<h4>현대 암호 (개념)</h4>
+<ul>
+<li><b>대칭키</b>(AES): 같은 키로 암·복호, 빠름 · <b>비대칭키</b>(RSA): 공개키로 암호화·개인키로 복호, 키 교환/서명에 사용</li>
+<li>XOR 암호: <code>암호문 ^ 키 = 평문</code> (같은 키 두 번 XOR = 복구)</li>
 </ul>
 <h4>해시</h4>
-<p>MD5·SHA는 <b>단방향</b>이라 되돌릴 수 없고 같은 입력은 같은 해시를 냅니다. 비밀번호 저장·무결성 검증에 쓰며, 약한 비밀번호는 사전 대입(크래킹)으로 뚫립니다.</p>
+<p>MD5·SHA는 단방향, 같은 입력=같은 해시. 무결성·비번 저장에 사용. 약한 비번은 사전대입으로 역추적. <b>솔트</b>(소금)를 더해 같은 비번도 다른 해시가 되게 합니다.</p>
 <h4>여러 겹 풀기</h4>
-<p>바깥부터 차례로: <code>cat enc | base64 -d | rev</code>. 어떤 인코딩인지 모르면 base64·hex·rot13을 차례로 시도해 보세요. 3·4·21장 실습.</p>
+<p>바깥부터: <code>cat enc | base64 -d | rev</code>. 모르면 base64→hex→rot13 순으로 시도. 3·4·21장 실습.</p>
+`},
+{id:'passwords',title:'패스워드 · 크래킹',html:`
+<h3>비밀번호는 어떻게 저장·공격되나</h3>
+<p>안전한 시스템은 비밀번호를 평문이 아니라 <b>해시</b>로 저장합니다. 공격자는 해시를 역추적하거나, 로그인에 직접 대입합니다.</p>
+<h4>해시 식별</h4>
+<ul><li>MD5(32자 hex) · SHA1(40자) · SHA256(64자) · bcrypt(<code>$2a$</code> 로 시작) — 길이·접두로 종류를 추정합니다.</li></ul>
+<h4>크래킹 방식</h4>
+<ul>
+<li><b>사전 공격</b>: 흔한 비번 목록(rockyou.txt)을 차례로 대입</li>
+<li><b>무차별 대입</b>: 모든 조합 시도(느림)</li>
+<li><b>레인보우 테이블</b>: 미리 계산된 해시 표 (솔트로 무력화)</li>
+</ul>
+<h4>온라인 vs 오프라인</h4>
+<ul>
+<li><b>온라인</b>: 실제 로그인에 대입(Hydra). 느리고 잠금·탐지 위험.</li>
+<li><b>오프라인</b>: 탈취한 해시를 로컬에서 크랙(John the Ripper, hashcat). 빠름.</li>
+</ul>
+<h4>방어</h4>
+<p>긴 랜덤 비번 + 솔트 + 느린 해시(bcrypt/argon2) + 로그인 횟수 제한 + 2단계 인증(MFA).</p>
+<div class="tip">이 OS의 Tool▸Hydra 로 사전(rockyou) 대입 과정을 체험하세요(9장). 약한 비번이 왜 위험한지 보입니다.</div>
 `},
 {id:'recon',title:'정찰 · 열거 방법론',html:`
 <h3>열거(Enumeration)가 핵심</h3>
-<p>침투의 성패는 "얼마나 꼼꼼히 조사했나"에 달렸습니다. 공격 전에 최대한 많은 정보를 모읍니다.</p>
+<p>침투의 성패는 조사의 꼼꼼함에 달렸습니다. 공격 전 최대한 많은 정보를 모읍니다.</p>
 <h4>네트워크 정찰</h4>
+<ul><li>nmap 포트 스캔 → 서비스·버전 → 각 서비스에 nc/curl 로 접속 · 비표준 포트의 디버그·관리 서비스 주의</li></ul>
+<h4>시스템 열거 (발판 확보 후)</h4>
 <ul>
-<li>포트 스캔(nmap) → 서비스·버전 파악 → 각 서비스에 접속(nc/curl)</li>
-<li>비표준 포트의 디버그·관리 서비스를 특히 주의</li>
-</ul>
-<h4>시스템 열거(발판 확보 후)</h4>
-<ul>
-<li><code>id</code>, <code>sudo -l</code> — 내 권한</li>
-<li><code>find / -perm -4000 2&gt;/dev/null</code> — SUID 바이너리 (이 OS에선 ls -l 로 s 비트 확인)</li>
-<li><code>cat /etc/passwd</code> — 사용자 열거(UID 0 백도어 주의)</li>
-<li><code>cat /etc/crontab</code> — 예약 작업(지속성 백도어)</li>
-<li><code>env</code> — 환경변수에 남은 키·토큰</li>
-<li><code>cat /etc/hosts</code> — 내부 호스트·가상호스트</li>
+<li><code>id</code>, <code>sudo -l</code> 내 권한 · <code>find / -perm -4000 2&gt;/dev/null</code> SUID (이 OS는 ls -l 의 s 비트 확인)</li>
+<li><code>cat /etc/passwd</code> 사용자(UID 0 백도어) · <code>cat /etc/crontab</code> 예약작업 · <code>env</code> 환경변수 키 · <code>cat /etc/hosts</code> 내부 호스트</li>
 </ul>
 <h4>웹 열거</h4>
-<ul>
-<li>robots.txt, .git, 백업 파일, 숨은 경로(fuzzer)</li>
-<li>파라미터·쿠키·헤더 조작 테스트</li>
-</ul>
+<ul><li>robots.txt·.git·백업파일·숨은 경로(fuzzer) · 파라미터·쿠키·헤더 조작 테스트</li></ul>
+<h4>체계적 체크리스트</h4>
+<ol class="ctf-stage"><li>나는 누구?(id) 무엇을 할 수 있나?(sudo -l)</li><li>이상한 SUID·쓰기가능 파일은?</li><li>예약작업·PATH·설정 오류는?</li><li>네트워크로 접근 가능한 내부 서비스는?</li></ol>
 <div class="tip">좋은 해커는 공격보다 조사에 시간을 더 씁니다. 15·23·24장이 열거 집중 트랙입니다.</div>
 `},
 {id:'privesc',title:'권한 상승',html:`
 <h3>발판에서 root로</h3>
-<p>일반 사용자 셸을 얻은 뒤 관리자(root)로 올라가는 과정입니다. 체계적 열거가 전부입니다.</p>
+<p>일반 사용자 셸을 얻은 뒤 root로 올라가는 과정. 체계적 열거가 전부입니다.</p>
 <h4>대표 경로</h4>
 <ul>
-<li><b>SUID 악용</b>: root 소유 SUID 프로그램의 기능으로 파일 읽기·셸 획득.</li>
-<li><b>sudo 오설정</b>: <code>sudo -l</code> 로 NOPASSWD 허용 명령 확인 → 그 기능으로 탈출.</li>
-<li><b>PATH 하이재킹</b>: 절대경로 없이 호출되는 명령을 PATH 앞에서 가짜로 대체.</li>
-<li><b>명령어 주입</b>: 입력이 셸에 그대로 들어가면 <code>;</code> <code>$(...)</code> 로 끼워넣기.</li>
-<li><b>쓰기 가능한 설정/스크립트</b>: SUID 프로그램이 신뢰하는 설정 파일을 내가 쓸 수 있으면 경로를 바꿔치기.</li>
+<li><b>SUID 악용</b>: root 소유 SUID 프로그램 기능으로 파일 읽기·셸</li>
+<li><b>sudo 오설정</b>: <code>sudo -l</code> NOPASSWD 명령 → 기능 악용(GTFOBins 개념)</li>
+<li><b>PATH 하이재킹</b>: 절대경로 없이 호출되는 명령을 PATH 앞에서 가짜로 대체</li>
+<li><b>명령어 주입</b>: 입력이 셸에 그대로 → <code>;</code> <code>$(...)</code> 로 끼워넣기</li>
+<li><b>쓰기 가능한 설정/cron/passwd</b>: 신뢰 경로·계정을 변조</li>
+<li><b>커널 익스플로잇</b>: 오래된 커널의 취약점(실무 영역)</li>
 </ul>
 <h4>점검 순서</h4>
-<ol class="ctf-stage"><li>id / sudo -l 로 현재 권한</li><li>SUID 바이너리와 쓰기 가능한 중요한 파일 찾기</li><li>cron·PATH·설정 오류 확인</li><li>찾은 경로로 root 전용 파일 읽기/셸 획득</li></ol>
-<p>5·16·24장에서 네 가지 경로를 모두 실습합니다.</p>
+<ol class="ctf-stage"><li>id / sudo -l</li><li>SUID 바이너리와 쓰기 가능한 중요한 파일</li><li>cron·PATH·설정 오류</li><li>찾은 경로로 root 파일 읽기/셸 획득</li></ol>
+<p>5·16·24장에서 네 경로를 모두 실습합니다.</p>
 `},
 {id:'forensic',title:'포렌식 · 로그 분석',html:`
 <h3>방어·추적 (블루팀)</h3>
-<p>공격을 막고 흔적을 추적하는 영역. 단서는 로그와 파일에 남습니다. "정상과 다른 한 줄"을 찾는 게 핵심입니다.</p>
-<h4>로그 분석</h4>
+<p>공격을 막고 흔적을 추적하는 영역. 단서는 로그·파일에 남습니다. "정상과 다른 한 줄"을 찾는 게 핵심.</p>
+<h4>로그 분석 패턴</h4>
 <ul>
-<li><code>grep Accepted auth.log</code> — 실패 더미 속 로그인 성공</li>
-<li><code>grep " 200 " access.log</code> — 스캔(404) 속 성공(200)</li>
-<li><code>cut -d' ' -f1 access.log | sort | uniq -c | sort -n</code> — IP별 요청 수(무차별 대입 탐지)</li>
-<li><code>grep -v OK</code> — 정상 제외 / <code>tail</code> — 최근 사건</li>
+<li><code>grep Accepted auth.log</code> 실패 더미 속 로그인 성공 · <code>grep " 200 " access.log</code> 스캔 속 성공</li>
+<li><code>cut -d' ' -f1 access.log | sort | uniq -c | sort -n</code> IP별 요청수(무차별 대입 탐지)</li>
+<li><code>grep -v OK</code> 정상 제외 · <code>tail</code> 최근 사건 · <code>sort | uniq -c</code> 빈도 이상치</li>
 </ul>
+<h4>타임라인 · 상관분석</h4>
+<p>여러 로그(웹·인증·방화벽)의 시간을 맞춰 "언제 무엇이 일어났나"를 재구성합니다. 공격은 정찰→침투→권한상승 순서로 흔적을 남깁니다.</p>
 <h4>파일·메모리 포렌식</h4>
+<ul><li><code>file</code> 위장 식별 · <code>xxd</code> 매직바이트 · <code>strings</code> 메모리·바이너리 평문 · 평문 트래픽의 ID/PW(<code>grep -i pass</code>)</li></ul>
+<p>6·8·12·13·22장이 분석가 트랙입니다.</p>
+`},
+{id:'stego',title:'스테가노그래피',html:`
+<h3>데이터 속에 데이터 숨기기</h3>
+<p>스테가노그래피는 이미지·오디오·파일 안에 비밀을 "숨기는" 기법입니다. 암호와 달리 존재 자체를 감춥니다.</p>
+<h4>자주 쓰는 은닉 위치</h4>
 <ul>
-<li><code>file</code> 위장 식별 / <code>xxd</code> 매직바이트 / <code>strings</code> 메모리·바이너리 속 평문</li>
-<li>평문 트래픽에 남은 ID/PW(<code>grep -i pass</code>)</li>
+<li>파일 끝에 덧붙인 데이터(append) · 이미지의 최하위 비트(LSB)에 메시지</li>
+<li>메타데이터(EXIF)·주석 필드 · 파일 안에 다른 파일 숨기기(polyglot)</li>
 </ul>
-<p>8·12·13·22장이 분석가 트랙입니다.</p>
+<h4>CTF 접근법</h4>
+<ol class="ctf-stage">
+<li><code>file</code> 로 실제 종류 확인(위장?)</li>
+<li><code>strings</code> 로 숨은 평문·플래그·다른 파일 시그니처 탐색</li>
+<li><code>xxd</code> 로 헤더·꼬리 바이트 확인(파일 뒤에 숨은 ZIP 등)</li>
+<li>실무: binwalk(파일 추출), steghide, zsteg, exiftool</li>
+</ol>
+<div class="tip">가장 먼저 <code>strings 파일 | grep -i hack</code> 와 <code>file</code> 을 시도하세요. 의외로 많은 스테고 문제가 이 둘로 풀립니다.</div>
+`},
+{id:'filesig',title:'파일 시그니처 · 카빙',html:`
+<h3>확장자는 거짓말을 한다</h3>
+<p>파일의 진짜 종류는 확장자가 아니라 맨 앞 몇 바이트(<b>매직 바이트/시그니처</b>)로 정해집니다. <code>file</code> 이 이걸로 판별합니다.</p>
+<h4>대표 시그니처 (hex)</h4>
+<ul>
+<li>PNG <code>89 50 4E 47</code> · JPG <code>FF D8 FF</code> · GIF <code>47 49 46 38</code>(GIF8)</li>
+<li>PDF <code>25 50 44 46</code>(%PDF) · ZIP <code>50 4B 03 04</code>(PK) · ELF(리눅스 실행) <code>7F 45 4C 46</code></li>
+</ul>
+<h4>파일 카빙</h4>
+<p>한 파일 안에 다른 파일이 숨어 있을 때(예: 이미지 뒤에 ZIP), 시그니처를 기준으로 잘라냅니다. <code>xxd</code> 로 시작 오프셋을 찾고, 실무에선 binwalk·foremost 로 자동 추출.</p>
+<h4>CTF에서</h4>
+<ul>
+<li>확장자가 <code>.jpg</code> 인데 <code>file</code> 이 ASCII text → 그냥 <code>cat</code></li>
+<li><code>xxd</code> 출력의 ASCII 칸에서 PK(ZIP)·PNG 시그니처가 중간에 보이면 숨은 파일 신호</li>
+</ul>
+<div class="tip">2·8·13장에서 file·xxd·strings 로 위장·카빙 문제를 다룹니다.</div>
+`},
+{id:'tools',title:'이 OS 보안도구 사용법',html:`
+<h3>Tool 폴더의 6종 (실전 흐름)</h3>
+<p>바탕화면 <b>Tool</b> 폴더의 도구들은 현재 로딩된 CTF 문제의 가상 타겟을 대상으로 동작합니다. 맞는 문제를 먼저 로딩하세요.</p>
+<h4>portScanner</h4>
+<p>대상의 열린 포트·서비스를 나열합니다. 이상한 포트를 찾으면 터미널에서 <code>nc 대상 포트</code> 로 접속해 배너를 확인하세요. (정찰 도구 — 플래그는 이후 nc/curl로)</p>
+<h4>fuzzer</h4>
+<p>단어 목록으로 숨은 경로를 대량 요청합니다. <code>[200] ← 발견!</code> 로 뜬 경로를 <code>curl</code> 로 열어 플래그를 확인하세요.</p>
+<h4>Pshark</h4>
+<p>캡처된 패킷과 이번 세션의 요청 로그를 Hex/ASCII로 분석합니다. 패킷을 클릭하면 내용이 보입니다(평문 자격증명 탐색).</p>
+<h4>SQLscan</h4>
+<p>URL 파라미터에 SQL 구문을 자동 주입해 취약 여부를 판별하고 DB를 덤프합니다. 플래그가 테이블에서 바로 나옵니다.</p>
+<h4>Hydra</h4>
+<p>사용자명 + 사전(rockyou)으로 로그인을 자동 대입합니다. 약한 비번이면 크랙되어 자격증명·플래그가 나옵니다.</p>
+<h4>pwns</h4>
+<p>바이너리의 보호기법(checksec)을 보여 주고, 버퍼(offset)보다 긴 페이로드를 보내 오버플로를 성공시킵니다. 길이를 offset보다 크게 입력하세요.</p>
+<div class="tip">9·10·11장이 도구 전용 실전 문제입니다. 도구가 "타겟 없음"이라고 하면, 그 도구에 맞는 문제를 로딩하지 않은 것입니다.</div>
 `},
 {id:'glossary',title:'용어집 · 로드맵 · 윤리',html:`
-<h3>공격 흐름 (Kill Chain)</h3>
+<h3>공격 흐름 (Cyber Kill Chain)</h3>
 <p>정찰 → 초기 침투 → 권한 상승 → 횡적 이동 → 목표/은닉. CTF 한 문제는 보통 이 중 한 단계입니다.</p>
 <h4>자주 쓰는 용어</h4>
 <ul>
-<li><b>플래그</b> 정답 증거 문자열(HACK{...}) / <b>페이로드</b> 공격에 실어 보내는 입력·코드</li>
-<li><b>셸 획득</b> 대상에서 명령 실행 능력 / <b>리버스 셸</b> 대상이 공격자에게 거꾸로 접속</li>
-<li><b>CVE</b> 공개 취약점 번호 / <b>0-day</b> 패치 전 취약점</li>
-<li><b>레드팀/블루팀</b> 공격/방어 / <b>OSINT</b> 공개정보 수집</li>
+<li><b>플래그</b> 정답 증거(HACK{...}) · <b>페이로드</b> 공격에 실어 보내는 입력·코드 · <b>익스플로잇</b> 취약점 공격 코드</li>
+<li><b>셸 획득</b> 명령 실행 능력 · <b>리버스/바인드 셸</b> 접속 방향 차이 · <b>피벗팅</b> 발판 통해 내부로 이동</li>
+<li><b>CVE</b> 공개 취약점 번호 · <b>0-day</b> 패치 전 취약점 · <b>IOC</b> 침해지표 · <b>C2</b> 공격자 지휘서버</li>
+<li><b>레드/블루/퍼플팀</b> 공격/방어/협업 · <b>OSINT</b> 공개정보 수집 · <b>MFA</b> 다단계 인증</li>
 </ul>
 <h4>추천 학습 로드맵</h4>
 <ol class="ctf-stage">
-<li>기초 트랙(1~4, 20~21장): 리눅스·셸·인코딩에 익숙해지기</li>
-<li>분석 트랙(6,8,12,13,22장): 로그·포렌식으로 "읽는 눈" 기르기</li>
-<li>침투 트랙(5,7,9,10,11,14,15,16,23,24장): 웹·정찰·권한상승 실전</li>
+<li><b>기초</b>(1~4, 20~21장): 리눅스·셸·인코딩 숙달 + 공부노트 리눅스/셸/암호</li>
+<li><b>분석가</b>(6,8,12,13,22장): 로그·포렌식·네트워크로 "읽는 눈" + 포렌식/스테고/파일시그니처</li>
+<li><b>침투</b>(5,7,9,10,11,14,15,16,23,24장): 웹·정찰·권한상승·pwn + 웹심화/권한상승/pwn/도구</li>
 </ol>
+<h4>다음 단계(실무 공부거리)</h4>
+<p>TryHackMe·HackTheBox·picoCTF, OWASP Top 10, Linux PrivEsc 체크리스트, Ghidra/gdb/pwntools, Burp Suite, nmap/metasploit.</p>
 <div class="warn"><b>윤리</b>: 모든 실습은 허가된 환경(이 OS·CTF·본인 장비)에서만. 허가 없는 실제 시스템 공격은 불법입니다. 화이트해커의 힘은 책임과 함께 옵니다.</div>
 `}
 ];
