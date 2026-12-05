@@ -432,9 +432,16 @@ function runSingle(tokens,stdin,euid){if(!tokens.length)return{out:'',code:0};co
   return{out:name+': 명령을 찾을 수 없음',code:127,cls:'err'};}
 function splitRespectQuotes(line,delim){const parts=[];let cur='',q=null;for(let i=0;i<line.length;i++){const ch=line[i];if(q){cur+=ch;if(ch===q)q=null;}else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}else if(ch===delim){parts.push(cur);cur='';}else cur+=ch;}parts.push(cur);return parts;}
 function runLine(line,euid){euid=euid||UID;let finalOut='',finalCode=0;
-  for(let seg of splitRespectQuotes(line,';')){seg=seg.trim();if(!seg)continue;const stages=splitRespectQuotes(seg,'|').map(s=>s.trim());let stdin=undefined,res={out:'',code:0};
-    for(let i=0;i<stages.length;i++){res=runSingle(tokenize(stages[i]),stdin,euid);stdin=res.out;}
-    finalOut=res.out;finalCode=res.code;if(res.out!=='')out(esc(res.out),res.cls);}
+  for(let seg of splitRespectQuotes(line,';')){seg=seg.trim();if(!seg)continue;const stages=splitRespectQuotes(seg,'|').map(s=>s.trim());
+    let redir=null,lastTokens=tokenize(stages[stages.length-1]);
+    const gi=lastTokens.findIndex(t=>t==='>'||t==='>>');
+    if(gi>=0&&lastTokens[gi+1]){redir={append:lastTokens[gi]==='>>',path:expandVars(lastTokens[gi+1])};lastTokens=lastTokens.slice(0,gi);}
+    let stdin=undefined,res={out:'',code:0};
+    for(let i=0;i<stages.length;i++){const toks=(i===stages.length-1)?lastTokens:tokenize(stages[i]);res=runSingle(toks,stdin,euid);stdin=res.out;}
+    if(redir){const ok=writeToFile(redir.path,res.out||'',redir.append,euid);if(!ok)out(esc('bash: '+redir.path+': 기록할 수 없습니다(권한/경로 확인)'),'err');finalOut='';finalCode=ok?0:1;}
+    else{finalOut=res.out;finalCode=res.code;if(res.out!=='')out(esc(res.out),res.cls);}
+    const mut=!!redir||stages.some(st=>['mkdir','rmdir','rm','mv','cp','touch'].includes((st||'').trim().split(/\s+/)[0]));
+    if(mut)syncDesktopFromVFS();}
   ENV['?']=String(finalCode);return{out:finalOut,code:finalCode};}
 
 /* ---------- 기본 파일시스템 ---------- */
@@ -447,6 +454,37 @@ function baseFS(){HOMENAME=REALUID;
   ENV={PATH:'/usr/local/bin:/usr/bin:/bin',HOME:'/home/'+REALUID,USER:'tester',SHELL:'/bin/bash','?':'0'};
   UID='tester';CURWEB=null;CURNET=null;CURTARGET=null;PKTLOG=[];}
 const ROCKYOU=['123456','password','123456789','12345678','12345','qwerty','abc123','111111','letmein','admin','admin123','root','toor','password123','welcome','monkey','dragon','master','superman','iloveyou','sunshine','princess','football','shadow','michael','ninja','mustang','hunter2','trustno1','passw0rd','P@ssw0rd','hello123','changeme','secret','hacker'];
+
+/* ============================================================
+   셸 ↔ 바탕화면 ↔ CTF 프로젝트 연동
+   ============================================================ */
+let CTFPROJ={};
+function ctfProjKey(){return pkey('ctfproj');}
+function loadCtfProj(){try{CTFPROJ=JSON.parse(localStorage.getItem(ctfProjKey())||'{}');}catch(e){CTFPROJ={};}if(!CTFPROJ||typeof CTFPROJ!=='object')CTFPROJ={};}
+function saveCtfProj(){try{localStorage.setItem(ctfProjKey(),JSON.stringify(CTFPROJ));}catch(e){}}
+function addCtfProjFile(path,content){CTFPROJ[path]=content;saveCtfProj();}
+function mountDesktopItems(h){
+  function build(parent){const d={};itemsIn(parent).forEach(it=>{if(parent===null&&(it.name==='wordlists'||it.name==='ctf-project'))return;
+    if(it.type==='folder'){const nd=dir(build(it.id),'tester');nd._iid=it.id;d[it.name]=nd;}
+    else{const nf=file(it.content||'','tester');nf._iid=it.id;d[it.name]=nf;}});return d;}
+  const t=build(null);for(const k in t)h.c[k]=t[k];}
+function mountCtfProject(h){const cp=dir({},'tester');cp.sys=true;
+  const keys=Object.keys(CTFPROJ);
+  if(!keys.length){cp.c['README.txt']=Object.assign(file('CTF 실습 자료 폴더입니다.\nctf 문제를 시작하면 여기에 각 문제의 자료가 쌓입니다.\n','tester'),{sys:true});}
+  for(const path of keys){const segs=path.split('/');let cur=cp;
+    for(let i=0;i<segs.length-1;i++){if(!cur.c[segs[i]]||cur.c[segs[i]].t!=='d'){const nd=dir({},'tester');nd.sys=true;cur.c[segs[i]]=nd;}cur=cur.c[segs[i]];}
+    cur.c[segs[segs.length-1]]=Object.assign(file(CTFPROJ[path],'tester'),{sys:true});}
+  h.c['ctf-project']=cp;}
+function mountExtras(){const h=(typeof home==='function')&&home();if(!h||!h.c)return;if(h.c.wordlists)h.c.wordlists.sys=true;mountCtfProject(h);if(ACTIVE===null)mountDesktopItems(h);}
+function remountDesktop(){if(ACTIVE!==null)return;const h=(typeof home==='function')&&home();if(!h||!h.c)return;for(const name in h.c){if(name==='wordlists'||name==='ctf-project')continue;if(h.c[name].sys)continue;delete h.c[name];}mountDesktopItems(h);}
+function syncDesktopFromVFS(){if(ACTIVE!==null)return;const h=(typeof home==='function')&&home();if(!h||!h.c)return;const items=[];
+  function walk(node,parent){for(const name in node.c){if(node===h&&(name==='wordlists'||name==='ctf-project'))continue;const n=node.c[name];if(node===h&&n.sys)continue;
+    if(n.t==='d'){const id=n._iid||newId();n._iid=id;items.push({id,type:'folder',name,parent,content:''});walk(n,id);}
+    else if(n.t==='f'&&!n.run){const id=n._iid||newId();n._iid=id;items.push({id,type:'memo',name,parent,content:n.data||''});}}}
+  walk(h,null);DESK_ITEMS=items;saveDeskItems();}
+function writeToFile(p,data,append,euid){const parts=resolvePath(p),par=parentOf(parts),name=parts[parts.length-1];if(!par||par.t!=='d')return false;
+  const ex=par.c[name];if(ex&&ex.t==='f'){if(!canWrite(ex,euid))return false;ex.data=(append?(ex.data||''):'')+data+(/\n$/.test(data)?'':'\n');}
+  else{if(!canWrite(par,euid))return false;par.c[name]=file(/\n$/.test(data)?data:data+'\n',euid);}return true;}
 
 /* ============================================================
    CTF 커리큘럼
@@ -753,6 +791,12 @@ function updateTopProg(){document.getElementById('tb-prog').textContent='CTF '+s
 
 function loadChallenge(i){if(i<0||i>=CHALLENGES.length)return;const ch=CHALLENGES[i];ACTIVE=i;setLastSeen(i);
   baseFS();installAlways();ch.setup();CURTARGET=TARGETS[ch.ref]||null;
+  /* CTF 프로젝트 폴더에 이번 문제 자료 누적 */
+  const safe=(ch.ref+' '+ch.title).replace(/[\/\\]/g,'-');
+  addCtfProjFile(safe+'/README.txt','['+ch.ref+'] '+ch.title+'\n('+CH[ch.ch]+')\n\n'+ch.desc+'\n\n단계:\n'+ch.stages.map((s,k)=>'  '+(k+1)+') '+s).join('\n')+'\n\n힌트: '+ch.hint+'\n\n※ 실제 실습 파일은 이 터미널 홈(~)에서 다룹니다.\n');
+  /* 챌린지가 만든 홈 항목은 시스템으로 표시(바탕화면 동기화 대상에서 제외) */
+  (function(){const h=home();if(h&&h.c)for(const nm in h.c)h.c[nm].sys=true;})();
+  mountExtras();
   if(termEl)termEl.innerHTML='';
   out('<span class="muted">── 문제 로딩: ctf'+(i+1)+' ('+ch.ref+') ──────────────</span>');
   const banner='<b>['+ch.ref+'] '+esc(ch.title)+'</b>  ('+esc(CH[ch.ch])+')\n\n'+esc(ch.desc)+'\n\n단계:\n'+ch.stages.map((s,k)=>'  '+(k+1)+') '+esc(s)).join('\n')+'\n\n▶ 플래그(HACK{...})를 찾으면 이 셸에 그대로 입력하세요.  (막히면: hint / ctf -a)';
@@ -1333,7 +1377,7 @@ function openTrash(){makeWindow('trash','휴지통 — Trash Shredder','',{w:480
 let DESK_ITEMS=[],_fbDesktop='[]';
 function deskKey(){return pkey('deskitems');}
 function loadDeskItems(){try{DESK_ITEMS=JSON.parse((fbEnabled()?_fbDesktop:localStorage.getItem(deskKey()))||'[]');}catch(e){DESK_ITEMS=[];}if(!Array.isArray(DESK_ITEMS))DESK_ITEMS=[];}
-function saveDeskItems(){const j=JSON.stringify(DESK_ITEMS);if(fbEnabled()){_fbDesktop=j;fbSave();}else{try{localStorage.setItem(deskKey(),j);}catch(e){}}buildIcons();}
+function saveDeskItems(){const j=JSON.stringify(DESK_ITEMS);if(fbEnabled()){_fbDesktop=j;fbSave();}else{try{localStorage.setItem(deskKey(),j);}catch(e){}}remountDesktop();buildIcons();}
 function newId(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function itemsIn(parent){parent=parent||null;return DESK_ITEMS.filter(x=>(x.parent||null)===parent);}
 function findItem(id){return DESK_ITEMS.find(x=>x.id===id);}
@@ -1436,12 +1480,12 @@ async function fbOnAuth(user){
   if(user){
     FBUID=user.uid;CURRENT_USER=user.email||user.uid;
     try{await fbLoadDoc();}catch(e){}
-    loadDeskItems();buildIcons();
+    loadDeskItems();loadCtfProj();if(ACTIVE===null&&typeof FS!=='undefined'&&FS){remountDesktop();mountCtfProject(home());}buildIcons();
     ACTIVE=null;if(tu)tu.textContent=CURRENT_USER;updateTopProg();if(ctfApp)renderCTFApp();
     if(termEl)out('클라우드 계정 동기화됨: '+CURRENT_USER+'  (진척도 '+solvedCount()+'/'+CHALLENGES.length+')','ok');
   }else{
     FBUID=null;
-    if(fbReady()){CURRENT_USER='게스트';solved={};_fbLastSeen=0;_fbNotes='';_fbDesktop='[]';loadDeskItems();buildIcons();ACTIVE=null;if(tu)tu.textContent='게스트';updateTopProg();if(ctfApp)renderCTFApp();}
+    if(fbReady()){CURRENT_USER='게스트';solved={};_fbLastSeen=0;_fbNotes='';_fbDesktop='[]';ACTIVE=null;loadDeskItems();loadCtfProj();if(typeof FS!=='undefined'&&FS){remountDesktop();mountCtfProject(home());}buildIcons();if(tu)tu.textContent='게스트';updateTopProg();if(ctfApp)renderCTFApp();}
   }
 }
 async function fbLoadDoc(){
@@ -1528,7 +1572,7 @@ function handleAccountCommand(line){const t=line.trim();
 
 /* 로컬 자동 로그인 (Firebase 미연결 시의 기본 상태) */
 (function(){let s=null;try{s=localStorage.getItem('hackpra_session');}catch(e){}CURRENT_USER=(s&&(s==='게스트'||getUsers()[s]))?s:'게스트';loadProgress();})();
-loadDeskItems();buildIcons();clock();setInterval(clock,10000);baseFS();
+loadDeskItems();loadCtfProj();buildIcons();clock();setInterval(clock,10000);baseFS();mountExtras();
 (function(){const tu=document.getElementById('tb-user');if(tu)tu.textContent=CURRENT_USER;updateTopProg();})();
 /* 바탕화면 우클릭 → 새 폴더 / 새 메모 */
 document.getElementById('desktop').addEventListener('contextmenu',e=>{if(e.target.closest('.win'))return;e.preventDefault();showCtxMenu(e.clientX,e.clientY,[['새 폴더',()=>createItem('folder',null)],['새 메모',()=>{const it=createItem('memo',null);openMemo(it.id);}]]);});
